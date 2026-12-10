@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { SearchInput } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { MenuDivider, MenuItem, MenuLabel, Popover } from "@/components/ui/Popover";
+import { logout } from "@/lib/auth";
 import { workspaces, type Workspace } from "@/lib/mock/client";
 
 const UNREAD = 1;
@@ -122,7 +123,13 @@ function WorkspaceSwitcher({ value, onChange }: { value: Workspace; onChange: (w
           ))}
           {shown.length === 0 && <p className="px-2 py-3 text-base text-fg-secondary">No workspace matches “{query}”.</p>}
           <MenuDivider />
-          <MenuItem icon={<LogOut className="size-4" />} onSelect={close}>
+          <MenuItem
+            icon={<LogOut className="size-4" />}
+            onSelect={() => {
+              close();
+              void logout();
+            }}
+          >
             Log out
           </MenuItem>
         </>

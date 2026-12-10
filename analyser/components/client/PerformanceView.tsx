@@ -13,8 +13,8 @@ import { Card, CardFooter, CardHeader, CardSection } from "@/components/ui/Card"
 import { MenuItem, Popover } from "@/components/ui/Popover";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { SegmentedControl, Tabs } from "@/components/ui/Tabs";
-import { accentFill, accentSoft, channelAccent, metricAccent } from "@/lib/colors";
 import { formatCompact, formatCurrency, formatCurrencyCompact, formatDelta, formatNumber, formatPointsDelta } from "@/lib/format";
+import { dataColor } from "@/lib/colors";
 import { channels, dayLabels, ratio, searchTermCost, type Ad, type Channel, type ChannelId } from "@/lib/mock/client";
 import { ExportButton, PeriodPicker, Stat, StatusBadge } from "./shared";
 
@@ -71,14 +71,12 @@ function ChannelKpis({ ch }: { ch: Channel }) {
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <KpiCard
         label="Ad budget used"
-        accent={channelAccent[ch.id]}
         definition="Spent so far against this month’s agreed budget."
         value={formatCurrency(ch.spend)}
         caption={`${Math.round(used * 100)}% of ${formatCurrency(ch.budget.total)} this month`}
       />
       <KpiCard
         label={ch.result.many}
-        accent={metricAccent.results}
         trend={ch.daily.results}
         definition={ch.id === "google" ? "Actions counted as conversions: form fills, purchases and app installs." : "Form fills and WhatsApp chats from Meta ads."}
         value={formatNumber(ch.results)}
@@ -86,7 +84,6 @@ function ChannelKpis({ ch }: { ch: Channel }) {
       />
       <KpiCard
         label={ch.costLabel}
-        accent={metricAccent.cost}
         trend={ratio(ch.daily.spend, ch.daily.results)}
         definition={`Spend divided by ${ch.result.many.toLowerCase()}. Lower is better.`}
         value={formatCurrency(ch.cost)}
@@ -94,7 +91,6 @@ function ChannelKpis({ ch }: { ch: Channel }) {
       />
       <KpiCard
         label={ch.extra.label}
-        accent={metricAccent.rate}
         definition={ch.extra.definition}
         value={ch.extra.value}
         delta={{ value: ch.extra.delta, label: formatPointsDelta(ch.extra.delta, Number.isInteger(Math.round(ch.extra.delta * 100) / 10) ? 1 : 2), caption: "vs last month" }}
@@ -107,9 +103,9 @@ function TrendCard({ ch }: { ch: Channel }) {
   const [metric, setMetric] = useState<"results" | "spend" | "cost">("results");
   const cost = ratio(ch.daily.spend, ch.daily.results);
   const conf = {
-    results: { values: ch.daily.results, fmt: formatNumber, axis: formatCompact, color: accentFill(metricAccent.results) },
-    spend: { values: ch.daily.spend, fmt: (v: number) => formatCurrency(v), axis: formatCurrencyCompact, color: accentFill(metricAccent.spend) },
-    cost: { values: cost, fmt: (v: number) => formatCurrency(v), axis: formatCurrencyCompact, color: accentFill(metricAccent.cost) },
+    results: { values: ch.daily.results, fmt: formatNumber, axis: formatCompact },
+    spend: { values: ch.daily.spend, fmt: (v: number) => formatCurrency(v), axis: formatCurrencyCompact },
+    cost: { values: cost, fmt: (v: number) => formatCurrency(v), axis: formatCurrencyCompact },
   }[metric];
   const title = `${ch.result.many} over time`;
 
@@ -137,7 +133,7 @@ function TrendCard({ ch }: { ch: Channel }) {
           label={title}
           formatValue={conf.fmt}
           formatAxis={conf.axis}
-          color={conf.color}
+          color={dataColor}
         />
       </CardSection>
     </Card>
@@ -157,7 +153,7 @@ function BudgetCard({ ch }: { ch: Channel }) {
           <p className="tabular text-2xl font-bold tracking-tight">
             {formatCurrency(ch.spend)} <span className="text-base font-medium text-fg-secondary">of {formatCurrency(ch.budget.total)}</span>
           </p>
-          <ProgressBar className="mt-3 h-2.5" value={used} color={accentFill(channelAccent[ch.id])} label="Budget used" />
+          <ProgressBar className="mt-3 h-2.5" value={used} label="Budget used" />
           <p className="mt-2 text-sm text-fg-secondary">{Math.round(used * 100)}% of this month’s budget used</p>
         </div>
         <div className="mt-auto grid grid-cols-3 gap-3 border-t border-border pt-4 lg:grid-cols-1 xl:grid-cols-3">
@@ -208,7 +204,7 @@ function CampaignsCard({ ch }: { ch: Channel }) {
               <TD numeric>{formatNumber(c.results)}</TD>
               <TD numeric>{formatCurrency(Math.round(c.spend / c.results))}</TD>
               <TD>
-                <Sparkline values={c.trend} className="h-8 w-24" color={accentFill(channelAccent[ch.id])} label={`${c.name} ${ch.result.many.toLowerCase()} trend`} />
+                <Sparkline values={c.trend} className="h-8 w-24" label={`${c.name} ${ch.result.many.toLowerCase()} trend`} />
               </TD>
             </TR>
           ))}
@@ -245,12 +241,12 @@ function LeadFormsCard({ ch }: { ch: Channel }) {
                 <TD numeric>{formatNumber(f.submitted)}</TD>
                 <TD>
                   <div className="flex items-center gap-2">
-                    <ProgressBar value={rate / 0.15} color={accentFill(metricAccent.results)} label={`${f.name} completion`} className="w-16" />
+                    <ProgressBar value={rate / 0.15} label={`${f.name} completion`} className="w-16" />
                     <span className="tabular text-sm">{(rate * 100).toFixed(1)}%</span>
                   </div>
                 </TD>
                 <TD>
-                  <Badge tone={f.destination === "WhatsApp" ? "success" : "neutral"}>{f.destination}</Badge>
+                  <Badge>{f.destination}</Badge>
                 </TD>
               </TR>
             );
@@ -307,14 +303,6 @@ const formatIcon: Record<Ad["format"], LucideIcon> = {
   PMax: LayoutGrid,
   App: Smartphone,
 };
-
-const tagTones = ["violet", "pink", "teal", "orange", "brand"] as const;
-/** Same tag, same colour, everywhere. */
-function tagTone(tag: string) {
-  let h = 0;
-  for (const c of tag) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return tagTones[h % tagTones.length];
-}
 
 function AdsCard({ ch }: { ch: Channel }) {
   const [tag, setTag] = useState<string | null>(null);
@@ -388,8 +376,7 @@ function AdsCard({ ch }: { ch: Channel }) {
                     meta={`${a.platform} · ${a.format} · ${a.objective}`}
                     leading={
                       <span
-                        className="grid size-10 shrink-0 place-items-center rounded-md"
-                        style={{ background: accentSoft(channelAccent[ch.id]), color: accentFill(channelAccent[ch.id]) }}
+                        className="grid size-10 shrink-0 place-items-center rounded-md bg-surface-subdued text-fg-secondary ring-1 ring-border"
                       >
                         <Icon className="size-5" />
                       </span>
@@ -404,12 +391,12 @@ function AdsCard({ ch }: { ch: Channel }) {
                 {showInstalls && <TD numeric>{a.installs != null ? formatNumber(a.installs) : "—"}</TD>}
                 <TD numeric>{a.hookRate != null ? `${a.hookRate.toFixed(1)}%` : "—"}</TD>
                 <TD>
-                  <Sparkline values={a.trend} className="h-8 w-24" color={accentFill(channelAccent[ch.id])} />
+                  <Sparkline values={a.trend} className="h-8 w-24" />
                 </TD>
                 <TD>
                   <span className="flex flex-wrap gap-1">
                     {a.tags.map((t) => (
-                      <Badge key={t} tone={tagTone(t)}>{t}</Badge>
+                      <Badge key={t}>{t}</Badge>
                     ))}
                   </span>
                 </TD>

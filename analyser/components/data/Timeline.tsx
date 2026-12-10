@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { Badge, type Tone } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badge";
 
 export type TimelineEntry = {
   id: string;
   tag: string;
-  tagTone?: Tone;
   title: ReactNode;
   detail?: ReactNode;
   date?: string;
@@ -21,7 +20,7 @@ export function Timeline({ groups }: { groups: { label: string; entries: Timelin
             {g.entries.map((e) => (
               <li key={e.id} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={e.tagTone ?? "neutral"}>{e.tag}</Badge>
+                  <Badge>{e.tag}</Badge>
                   {e.date && <span className="text-sm text-fg-secondary">{e.date}</span>}
                 </div>
                 <p className="mt-1 text-base font-medium text-fg">{e.title}</p>

@@ -8,12 +8,12 @@ import { AiSummary } from "@/components/data/AiSummary";
 import { Timeline } from "@/components/data/Timeline";
 import { Page } from "@/components/shell/AppShell";
 import { Avatar } from "@/components/ui/Avatar";
-import { Badge, type Tone } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { Card, CardHeader, CardSection } from "@/components/ui/Card";
 import { Delta } from "@/components/ui/Delta";
 import { SegmentedControl } from "@/components/ui/Tabs";
-import { accentFill, accentSoft, metricAccent, type Accent } from "@/lib/colors";
+import { dataColor } from "@/lib/colors";
 import { formatCompact, formatCurrency, formatCurrencyCompact, formatDelta, formatNumber, formatPointsDelta } from "@/lib/format";
 import { accountChanges, contact, dayLabels, overview as o, ratio, reach, reachPlatforms, sum } from "@/lib/mock/client";
 import { DownloadReportButton, PeriodPicker, Stat } from "./shared";
@@ -28,31 +28,27 @@ const avgCtr = o.ctr.reduce((a, b) => a + b, 0) / o.ctr.length;
 
 const metrics: Record<
   Metric,
-  { title: string; summary: string; accent: Accent; values: number[]; previous: number[]; format: (v: number) => string; axis: (v: number) => string }
+  { title: string; summary: string; values: number[]; previous: number[]; format: (v: number) => string; axis: (v: number) => string }
 > = {
   spend: {
     title: "Daily spend",
     summary: `${formatCurrency(totalSpend)} total`,
-    accent: metricAccent.spend,
     values: o.spend,
     previous: o.spendPrev,
     format: (v) => formatCurrency(v),
     axis: formatCurrencyCompact,
   },
-  leads: { title: "Leads per day", summary: `${formatNumber(totalLeads)} total`, accent: metricAccent.results, values: o.leads, previous: o.leadsPrev, format: formatNumber, axis: formatCompact },
+  leads: { title: "Leads per day", summary: `${formatNumber(totalLeads)} total`, values: o.leads, previous: o.leadsPrev, format: formatNumber, axis: formatCompact },
   cpl: {
     title: "Cost per lead",
     summary: `${formatCurrency(Math.round(totalSpend / totalLeads))} average`,
-    accent: metricAccent.cost,
     values: cpl,
     previous: cplPrev,
     format: (v) => formatCurrency(v),
     axis: formatCurrencyCompact,
   },
-  ctr: { title: "Click-through rate", summary: `${avgCtr.toFixed(2)}% average`, accent: metricAccent.rate, values: o.ctr, previous: o.ctrPrev, format: (v) => `${v.toFixed(2)}%`, axis: (v) => `${v.toFixed(1)}%` },
+  ctr: { title: "Click-through rate", summary: `${avgCtr.toFixed(2)}% average`, values: o.ctr, previous: o.ctrPrev, format: (v) => `${v.toFixed(2)}%`, axis: (v) => `${v.toFixed(1)}%` },
 };
-
-const tagTone: Record<string, Tone> = { Budget: "brand", Creative: "pink", Keywords: "orange", "Lead form": "success", Targeting: "violet" };
 
 export function OverviewView() {
   const [metric, setMetric] = useState<Metric>("spend");
@@ -63,7 +59,7 @@ export function OverviewView() {
     label,
     entries: accountChanges
       .filter((c) => c.month === label)
-      .map((c) => ({ id: c.id, tag: c.tag, tagTone: tagTone[c.tag], title: c.title, detail: c.detail, date: c.date })),
+      .map((c) => ({ id: c.id, tag: c.tag, title: c.title, detail: c.detail, date: c.date })),
   }));
 
   return (
@@ -86,7 +82,6 @@ export function OverviewView() {
           value={formatCurrency(totalSpend)}
           delta={{ value: o.deltas.spend, label: formatDelta(o.deltas.spend), goodWhen: "neutral", caption: "vs last month" }}
           trend={o.spend}
-          accent={metrics.spend.accent}
           selected={metric === "spend"}
           onSelect={() => setMetric("spend")}
         />
@@ -96,7 +91,6 @@ export function OverviewView() {
           value={formatNumber(totalLeads)}
           delta={{ value: o.deltas.leads, label: formatDelta(o.deltas.leads), caption: "vs last month" }}
           trend={o.leads}
-          accent={metrics.leads.accent}
           selected={metric === "leads"}
           onSelect={() => setMetric("leads")}
         />
@@ -106,7 +100,6 @@ export function OverviewView() {
           value={formatCurrency(Math.round(totalSpend / totalLeads))}
           delta={{ value: o.deltas.cpl, label: formatDelta(o.deltas.cpl), goodWhen: "down", caption: "cheaper vs last month" }}
           trend={cpl}
-          accent={metrics.cpl.accent}
           selected={metric === "cpl"}
           onSelect={() => setMetric("cpl")}
         />
@@ -116,7 +109,6 @@ export function OverviewView() {
           value={`${avgCtr.toFixed(2)}%`}
           delta={{ value: o.deltas.ctrPts, label: formatPointsDelta(o.deltas.ctrPts), caption: "vs last month" }}
           trend={o.ctr}
-          accent={metrics.ctr.accent}
           selected={metric === "ctr"}
           onSelect={() => setMetric("ctr")}
         />
@@ -134,7 +126,7 @@ export function OverviewView() {
             label={m.title}
             formatValue={m.format}
             formatAxis={m.axis}
-            color={accentFill(m.accent)}
+            color={dataColor}
           />
         </CardSection>
       </Card>
@@ -189,8 +181,8 @@ function OrganicVsPaid() {
         <SegmentedControl label="Platform" items={reachPlatforms.map((x) => ({ id: x.id, label: x.label }))} value={platform} onChange={setPlatform} />
       </CardSection>
       <div className="grid flex-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-        <ReachColumn title="Organic" accent="green" definition="Unpaid reach from posts and reels." data={side("organic")} />
-        <ReachColumn title="Paid" accent="blue" definition="Reach from ads." data={side("paid")} />
+        <ReachColumn title="Organic" definition="Unpaid reach from posts and reels." data={side("organic")} />
+        <ReachColumn title="Paid" definition="Reach from ads." data={side("paid")} />
       </div>
     </Card>
   );
@@ -198,25 +190,18 @@ function OrganicVsPaid() {
 
 function ReachColumn({
   title,
-  accent,
   definition,
   data,
 }: {
   title: string;
-  accent: Accent;
   definition: string;
   data: { views: number; viewsDelta: number; followers: number; followersDelta: number; net: number; trend: number[]; empty: boolean };
 }) {
   return (
     <CardSection className="flex flex-col gap-4">
       <div>
-        <span
-          className="inline-flex h-6 items-center rounded-md px-2 text-sm font-semibold"
-          style={{ background: accentSoft(accent), color: `var(--color-accent-${accent}-ink)` }}
-        >
-          {title}
-        </span>
-        <p className="mt-1 text-sm text-fg-secondary">{definition}</p>
+        <p className="text-base font-semibold text-fg">{title}</p>
+        <p className="mt-0.5 text-sm text-fg-secondary">{definition}</p>
       </div>
       {data.empty ? (
         <p className="text-base text-fg-secondary">No {title.toLowerCase()} reach from this platform.</p>
@@ -225,7 +210,7 @@ function ReachColumn({
           <div>
             <Stat label="Views" value={formatNumber(data.views)} />
             <Delta value={data.viewsDelta} label={formatDelta(data.viewsDelta)} caption="vs previous 30 days" />
-            <Sparkline values={data.trend} className="mt-2 h-12" color={accentFill(accent)} fill />
+            <Sparkline values={data.trend} className="mt-2 h-12" fill />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>

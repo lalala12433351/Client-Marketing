@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardFooter, CardHeader, CardSection } from "@/components/ui/Card";
 import { Input, Select } from "@/components/ui/Field";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
-import { accentFill, accentSoft, categorical, metricAccent } from "@/lib/colors";
+import { categorical, dataColor } from "@/lib/colors";
 import { formatCompact, formatCurrency, formatCurrencyCompact, formatDelta, formatNumber } from "@/lib/format";
 
 const nav: NavSection[] = [
@@ -93,7 +93,6 @@ export function Showcase() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <KpiCard
-            accent={metricAccent.spend}
             label="Ad spend"
             definition="Total spent on Meta and Google Ads."
             value={formatCurrency(sum(spend))}
@@ -104,7 +103,6 @@ export function Showcase() {
           />
           <KpiCard
             label="Leads"
-            accent={metricAccent.results}
             definition="Form fills, calls and WhatsApp chats from ads."
             value={formatNumber(sum(leads))}
             delta={{ value: 0.124, label: formatDelta(0.124), goodWhen: "up" }}
@@ -114,7 +112,6 @@ export function Showcase() {
           />
           <KpiCard
             label="Cost per lead"
-            accent={metricAccent.cost}
             definition="Ad spend divided by leads. Lower is better."
             value={formatCurrency(Math.round(sum(spend) / sum(leads)))}
             delta={{ value: -0.036, label: formatDelta(-0.036), goodWhen: "down" }}
@@ -129,7 +126,7 @@ export function Showcase() {
               label={isSpend ? "Daily ad spend" : "Daily leads"}
               formatValue={isSpend ? (v) => formatCurrency(v) : formatNumber}
               formatAxis={isSpend ? formatCurrencyCompact : formatCompact}
-              color={accentFill(isSpend ? metricAccent.spend : metricAccent.results)}
+              color={dataColor}
             />
           </CardSection>
         </Card>
@@ -159,22 +156,20 @@ export function Showcase() {
               <li>No dots, swatches or bullet markers: not in legends, tabs, badges, chart titles, tooltips or timelines. Colour goes on the data itself (bars, lines, numbers).</li>
               <li>No decorative icon tiles on KPI cards. A card is label, value, change and sparkline.</li>
               <li>No gradients or rainbow strips. Each surface is one flat colour.</li>
+              <li>The UI is grey. Data is one blue; the comparison period is grey. Green, amber and red only mean status or change.</li>
+              <li>No colour per metric, channel or tag. Channels and tags are plain text or neutral badges.</li>
               <li>No category labels above a number when the number already says it.</li>
             </ul>
           </CardSection>
         </Card>
 
         <Card>
-          <CardHeader title="Accent palette" description="One hue per metric, channel or category. Status colours stay green, amber and red." divider />
-          <CardSection className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          <CardHeader title="Data palette" description="Tints of one blue, darkest first, for breakdowns that need to tell parts apart." divider />
+          <CardSection className="grid grid-cols-3 gap-3 sm:grid-cols-6">
             {categorical.map((a) => (
               <div key={a} className="overflow-hidden rounded-lg border border-border">
-                <div className="h-12" style={{ background: accentFill(a) }} />
-                <div className="px-2.5 py-2" style={{ background: accentSoft(a) }}>
-                  <span className="text-sm font-semibold capitalize" style={{ color: `var(--color-accent-${a}-ink)` }}>
-                    {a}
-                  </span>
-                </div>
+                <div className="h-12" style={{ background: a }} />
+                <div className="px-2.5 py-2 text-sm text-fg-secondary">{a.replace("var(--color-", "").replace(")", "")}</div>
               </div>
             ))}
           </CardSection>
@@ -194,11 +189,9 @@ export function Showcase() {
             </Badge>
             <Badge>Paused</Badge>
             <span className="mx-1 h-5 w-px bg-border" />
-            <Badge tone="brand">Budget</Badge>
-            <Badge tone="violet">Targeting</Badge>
-            <Badge tone="pink">Creative</Badge>
-            <Badge tone="orange">Keywords</Badge>
-            <Badge tone="teal">Offer</Badge>
+            <Badge>Budget</Badge>
+            <Badge>Targeting</Badge>
+            <Badge>Creative</Badge>
           </CardSection>
         </Card>
 

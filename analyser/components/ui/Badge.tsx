@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export type Tone = "neutral" | "success" | "warning" | "critical" | "info" | "brand" | "violet" | "pink" | "orange" | "teal";
+/** Status only. Categories (channels, tags) are neutral: colour is not a label. */
+export type Tone = "neutral" | "success" | "warning" | "critical" | "info";
 
 const tones: Record<Tone, string> = {
   neutral: "bg-neutral-bg text-fg",
@@ -9,11 +10,6 @@ const tones: Record<Tone, string> = {
   warning: "bg-warning-bg text-warning",
   critical: "bg-critical-bg text-critical",
   info: "bg-info-bg text-info",
-  brand: "bg-brand-soft text-brand",
-  violet: "bg-accent-violet-soft text-accent-violet-ink",
-  pink: "bg-accent-pink-soft text-accent-pink-ink",
-  orange: "bg-accent-orange-soft text-accent-orange-ink",
-  teal: "bg-accent-teal-soft text-accent-teal-ink",
 };
 
 export function Badge({

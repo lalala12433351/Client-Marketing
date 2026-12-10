@@ -3,12 +3,10 @@
 import { useState } from "react";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { Page } from "@/components/shell/AppShell";
-import { Badge } from "@/components/ui/Badge";
 import { Card, CardFooter } from "@/components/ui/Card";
 import { SearchInput } from "@/components/ui/Field";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { SegmentedControl } from "@/components/ui/Tabs";
-import { accentFill, channelAccent } from "@/lib/colors";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { channels, type ChannelId, type Status } from "@/lib/mock/client";
 import { ExportButton, PeriodPicker, StatusBadge } from "./shared";
@@ -17,7 +15,6 @@ const all = (Object.keys(channels) as ChannelId[]).flatMap((id) =>
   channels[id].campaigns.map((c) => ({ ...c, channelId: id, channel: channels[id].name, resultLabel: channels[id].result.many })),
 );
 
-const channelTone = { facebook: "brand", instagram: "pink", google: "orange" } as const;
 
 /** Every campaign across Meta and Google in one list. */
 export function CampaignsView() {
@@ -78,7 +75,7 @@ export function CampaignsView() {
                   <CellStack title={c.name} meta={c.type} />
                 </TD>
                 <TD>
-                  <Badge tone={channelTone[c.channelId]}>{c.channel}</Badge>
+                  <span className="text-fg">{c.channel}</span>
                 </TD>
                 <TD>
                   <StatusBadge status={c.status} />
@@ -90,7 +87,7 @@ export function CampaignsView() {
                 </TD>
                 <TD numeric>{formatCurrency(Math.round(c.spend / c.results))}</TD>
                 <TD>
-                  <Sparkline values={c.trend} className="h-8 w-24" color={accentFill(channelAccent[c.channelId])} />
+                  <Sparkline values={c.trend} className="h-8 w-24" />
                 </TD>
               </TR>
             ))}

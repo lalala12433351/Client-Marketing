@@ -62,8 +62,8 @@ export function ProgressRing({
   value,
   size = 20,
   thickness = 4,
-  color = "var(--color-brand)",
-  track = "var(--color-brand-soft)",
+  color = "var(--color-chart-line)",
+  track = "var(--color-neutral-bg)",
   className,
   label,
 }: {
@@ -122,7 +122,7 @@ export function ProgressBar({
   className?: string;
   label: string;
 }) {
-  const colors = { brand: "bg-brand", warning: "bg-[#e0a42a]", critical: "bg-critical", success: "bg-success" };
+  const colors = { brand: "bg-chart-line", warning: "bg-[#e0a42a]", critical: "bg-critical", success: "bg-success" };
   const v = Math.min(1, Math.max(0, value));
   return (
     <div

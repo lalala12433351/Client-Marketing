@@ -346,6 +346,8 @@ export type Message = {
   from: "me" | "them";
   text?: string;
   time: string;
+  /** Day label for the divider above it; defaults to "Today". */
+  day?: string;
   status?: string;
   attachment?: { name: string; meta: string };
 };
@@ -357,5 +359,3 @@ export const thread: Message[] = [
   { id: "m4", from: "them", time: "10:41 AM", attachment: { name: "Christmas campaign plan.pdf", meta: "PDF · 1.2 MB" } },
   { id: "m5", from: "them", time: "10:42 AM", text: "Talk soon!" },
 ];
-
-export const quickReplies = ["Why are ads not running?", "Results not showing", "Payment options", "Need more requirements"];

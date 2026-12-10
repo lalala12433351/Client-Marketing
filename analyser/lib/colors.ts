@@ -1,23 +1,14 @@
-/** Accent hues from the design tokens. Use one per metric, channel or category, not per state. */
-export type Accent = "blue" | "violet" | "pink" | "orange" | "green" | "teal" | "amber";
+/**
+ * Data colours. The UI is grey; data is one blue. Every metric and channel uses the same series colour
+ * so nothing competes for attention. Breakdowns use tints of that blue, darkest first.
+ */
+export const dataColor = "var(--color-chart-line)";
 
-export const accentFill = (a: Accent) => `var(--color-accent-${a})`;
-export const accentSoft = (a: Accent) => `var(--color-accent-${a}-soft)`;
-export const accentInk = (a: Accent) => `var(--color-accent-${a}-ink)`;
-
-/** Categorical order for donuts and breakdowns. */
-export const categorical: Accent[] = ["blue", "violet", "pink", "orange", "teal", "amber", "green"];
-
-/** Fixed meanings, so the same thing is the same colour on every page. */
-export const metricAccent = {
-  spend: "blue",
-  results: "green",
-  cost: "violet",
-  rate: "orange",
-  visitors: "blue",
-  sessions: "teal",
-  forms: "green",
-  conversion: "violet",
-} as const satisfies Record<string, Accent>;
-
-export const channelAccent = { facebook: "blue", instagram: "pink", google: "orange" } as const satisfies Record<string, Accent>;
+export const categorical = [
+  "var(--color-chart-1)",
+  "var(--color-chart-2)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
+  "var(--color-chart-5)",
+  "var(--color-chart-6)",
+];

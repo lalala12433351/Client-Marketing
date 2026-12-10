@@ -12,15 +12,15 @@ import { Delta } from "@/components/ui/Delta";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { SegmentedControl } from "@/components/ui/Tabs";
 import { Term } from "@/components/ui/Tooltip";
-import { accentFill, accentSoft, categorical, metricAccent, type Accent } from "@/lib/colors";
+import { categorical, dataColor } from "@/lib/colors";
 import { formatCompact, formatDelta, formatNumber, formatPointsDelta } from "@/lib/format";
 import { dayLabels, website as w, workspaces } from "@/lib/mock/client";
 import { PeriodPicker, Stat } from "./shared";
 
-const kpiStyle: Record<string, { trend: number[]; accent: Accent }> = {
-  Visitors: { trend: w.visitors, accent: metricAccent.visitors },
-  Sessions: { trend: w.sessions, accent: metricAccent.sessions },
-  "Form submissions": { trend: w.forms, accent: metricAccent.forms },
+const kpiTrend: Record<string, number[]> = {
+  Visitors: w.visitors,
+  Sessions: w.sessions,
+  "Form submissions": w.forms,
 };
 
 export function WebsiteView() {
@@ -47,13 +47,11 @@ export function WebsiteView() {
             definition={k.definition}
             value={formatNumber(k.value)}
             delta={{ value: k.delta, label: formatDelta(k.delta), caption: "vs last month" }}
-            trend={kpiStyle[k.label]?.trend}
-            accent={kpiStyle[k.label]?.accent}
+            trend={kpiTrend[k.label]}
           />
         ))}
         <KpiCard
           label="Conversion rate"
-          accent={metricAccent.conversion}
           definition="Share of sessions that ended in a form submission."
           value={w.conversionRate.value}
           delta={{ value: w.conversionRate.deltaPts, label: formatPointsDelta(w.conversionRate.deltaPts), caption: "vs last month" }}
@@ -90,7 +88,7 @@ export function WebsiteView() {
             label="Visitors per day"
             formatValue={formatNumber}
             formatAxis={formatCompact}
-            color={accentFill(metricAccent.visitors)}
+            color={dataColor}
           />
         </CardSection>
       </Card>
@@ -99,7 +97,7 @@ export function WebsiteView() {
         title="Where visitors come from"
         definition="First source of each visit, from Google Analytics."
         total={formatCompact(sourceTotal)}
-        rows={w.sources.map((s, i) => ({ ...s, display: formatNumber(s.value), color: accentFill(categorical[i % categorical.length]) }))}
+        rows={w.sources.map((s, i) => ({ ...s, display: formatNumber(s.value), color: categorical[i % categorical.length] }))}
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -133,7 +131,7 @@ export function WebsiteView() {
           <CardHeader divider title="Form submissions" description={`${formatNumber(formTotal)} total, by form`} />
           <CardSection>
             <ul className="flex flex-col gap-4">
-              {w.formBreakdown.map((f, i) => (
+              {w.formBreakdown.map((f) => (
                 <li key={f.label}>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 truncate text-base text-fg">{f.label}</span>
@@ -142,7 +140,7 @@ export function WebsiteView() {
                       <Delta value={f.delta} label={formatDelta(f.delta, 0)} />
                     </span>
                   </div>
-                  <ProgressBar className="mt-2" value={f.value / formTotal} color={accentFill(categorical[i])} label={`${f.label} share`} />
+                  <ProgressBar className="mt-2" value={f.value / formTotal} label={`${f.label} share`} />
                 </li>
               ))}
             </ul>
@@ -186,14 +184,15 @@ export function WebsiteView() {
 }
 
 function SpeedScore({ label, value }: { label: string; value: number }) {
-  const accent: Accent = value >= 90 ? "green" : value >= 50 ? "amber" : "pink";
-  const color = accentFill(accent);
+  // Status colour, the same thresholds Google uses: good, needs work, poor.
+  const tone = value >= 90 ? "success" : value >= 50 ? "warning" : "critical";
+  const color = `var(--color-${tone})`;
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="relative">
-        <ProgressRing value={value / 100} size={96} thickness={9} color={color} track={accentSoft(accent)} label={`${label}: ${value} out of 100`} />
+        <ProgressRing value={value / 100} size={96} thickness={9} color={color} track="var(--color-neutral-bg)" label={`${label}: ${value} out of 100`} />
         <span className="absolute inset-0 grid place-items-center">
-          <span className="tabular text-2xl font-bold" style={{ color: `var(--color-accent-${accent}-ink)` }}>{value}</span>
+          <span className="tabular text-2xl font-bold" style={{ color }}>{value}</span>
         </span>
       </div>
       <span className="text-sm font-medium text-fg-secondary">{label}</span>

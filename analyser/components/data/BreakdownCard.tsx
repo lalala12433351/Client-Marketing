@@ -69,7 +69,7 @@ export function BreakdownCard({
                       <span className="block truncate text-base text-fg">{r.label}</span>
                       {r.meta && <span className="block truncate text-sm text-fg-secondary">{r.meta}</span>}
                     </span>
-                    <span className="tabular text-sm font-semibold" style={{ color: r.color }}>{sum > 0 ? Math.round((r.value / sum) * 100) : 0}%</span>
+                    <span className="tabular text-sm text-fg-secondary">{sum > 0 ? Math.round((r.value / sum) * 100) : 0}%</span>
                     <span className="tabular w-24 text-right text-base font-medium text-fg">{r.display}</span>
                     {r.href && <ChevronRight className="size-4 text-fg-secondary" />}
                   </>

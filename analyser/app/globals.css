@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+/*
+ * Hawkeye design tokens.
+ * Semantic names only, so a dark theme can later swap values without touching components.
+ * Rule: no dots, swatches or bullet markers anywhere; colour goes on the data itself (bars, lines, numbers).
+ * No gradients, no decorative icon tiles on KPI cards. See "Rules" on /design-system.
+ * `static` keeps every token in the CSS, since charts and accents read them through inline var().
+ */
+@theme static {
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+
+  /* Surfaces */
+  --color-canvas: #f1f1f1;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f7f7f7;
+  --color-surface-subdued: #f7f7f7;
+  --color-sidebar: #ebebeb;
+  --color-nav-hover: #e3e3e3;
+  --color-nav-active: #ffffff;
+  --color-topbar: #1a1a1a;
+  --color-topbar-input: #303030;
+  --color-topbar-input-hover: #3a3a3a;
+  --color-overlay: rgb(0 0 0 / 0.45);
+
+  /* Text */
+  --color-fg: #303030;
+  --color-fg-secondary: #616161;
+  --color-fg-disabled: #b5b5b5;
+  --color-fg-inverse: #e3e3e3;
+  --color-fg-inverse-secondary: #b5b5b5;
+  --color-link: #2f6fed;
+  --color-link-hover: #1f4fb8;
+
+  /* Borders */
+  --color-border: #e3e3e3;
+  --color-border-strong: #d4d4d4;
+  --color-border-input: #8a8a8a;
+  --color-focus: #2f6fed;
+
+  /* Actions */
+  --color-primary: #2f6fed;
+  --color-primary-hover: #2459c9;
+  --color-primary-fg: #ffffff;
+
+  /* Brand (Hawkeye) */
+  --color-brand: #2f6fed;
+  --color-brand-soft: #e8f0fe;
+  --color-brand-fg: #ffffff;
+
+  /* Status */
+  --color-success: #047b5d;
+  --color-success-bg: #cdfee1;
+  --color-critical: #c70a24;
+  --color-critical-bg: #fee9e8;
+  --color-warning: #8a6116;
+  --color-warning-bg: #fff1e3;
+  --color-info: #2f6fed;
+  --color-info-bg: #e8f0fe;
+  --color-neutral-bg: #e3e3e3;
+
+  /* Accent palette: one hue per metric, channel or category. fill = marks, soft = tiles, ink = text on soft. */
+  --color-accent-blue: #2f6fed;
+  --color-accent-blue-soft: #e8f0fe;
+  --color-accent-blue-ink: #1f4fb8;
+  --color-accent-violet: #7c4dff;
+  --color-accent-violet-soft: #f0eaff;
+  --color-accent-violet-ink: #5b2ed6;
+  --color-accent-pink: #e5407f;
+  --color-accent-pink-soft: #fde8f0;
+  --color-accent-pink-ink: #b8235c;
+  --color-accent-orange: #f57c1f;
+  --color-accent-orange-soft: #fff0e3;
+  --color-accent-orange-ink: #b4520a;
+  --color-accent-green: #16a34a;
+  --color-accent-green-soft: #e3f8ea;
+  --color-accent-green-ink: #0d7a35;
+  --color-accent-teal: #0ea5a0;
+  --color-accent-teal-soft: #ddf6f5;
+  --color-accent-teal-ink: #08786f;
+  --color-accent-amber: #eaa400;
+  --color-accent-amber-soft: #fff5d6;
+  --color-accent-amber-ink: #8a6100;
+
+  /* Data visualisation */
+  --color-chart-line: #2f6fed;
+  --color-chart-1: #2f6fed;
+  --color-chart-2: #7c4dff;
+  --color-chart-3: #e5407f;
+  --color-chart-4: #f57c1f;
+  --color-chart-5: #0ea5a0;
+  --color-chart-6: #eaa400;
+  --color-chart-grid: #f0f0f0;
+  --color-chart-previous: #b8c2d6;
+
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Elevation */
+  --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 0 0 rgb(0 0 0 / 0.08);
+  --shadow-popover: 0 0 0 1px rgb(0 0 0 / 0.08), 0 4px 6px -2px rgb(0 0 0 / 0.08), 0 12px 24px -4px rgb(0 0 0 / 0.16);
+  --shadow-button: 0 1px 0 0 rgb(0 0 0 / 0.08), inset 0 -1px 0 0 rgb(0 0 0 / 0.12);
+  --shadow-button-primary: 0 1px 0 0 rgb(0 0 0 / 0.2), inset 0 1px 0 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 0 rgb(0 0 0 / 0.25);
+  --shadow-modal: 0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -12px rgb(0 0 0 / 0.3);
+
+  /* Layout */
+  --spacing-topbar: 3.5rem;
+  --spacing-sidebar: 15rem;
+  --container-page: 70rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-pop-in: pop-in 160ms var(--ease-out);
+  --animate-fade-in: fade-in 160ms var(--ease-out);
+  --animate-slide-in: slide-in 200ms var(--ease-out);
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label for a metric that has a definition: dotted underline, tooltip on hover. */
+@utility term {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-border-input);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}

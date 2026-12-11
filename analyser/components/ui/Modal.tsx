@@ -47,7 +47,7 @@ export function Modal({
     >
       <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="heading-card">{title}</h2>
           {description && <p className="mt-0.5 text-base text-fg-secondary">{description}</p>}
         </div>
         <button
@@ -69,8 +69,8 @@ export function Modal({
 export function FormSection({ title, description, children }: { title: ReactNode; description?: ReactNode; children: ReactNode }) {
   return (
     <section className="border-b border-border pb-5 last:border-0 last:pb-0 [&+&]:pt-5">
-      <h3 className="text-base font-semibold">{title}</h3>
-      {description && <p className="mt-0.5 text-sm text-fg-secondary">{description}</p>}
+      <h3 className="heading-sub">{title}</h3>
+      {description && <p className="caption mt-0.5">{description}</p>}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">{children}</div>
     </section>
   );

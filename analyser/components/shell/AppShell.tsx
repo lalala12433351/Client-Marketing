@@ -35,13 +35,11 @@ export function AppShell({ nav, navFooter, children, ...top }: AppShellProps) {
 /** Centred content column with the page title row. */
 export function Page({
   title,
-  subtitle,
   actions,
   children,
   narrow,
 }: {
   title: ReactNode;
-  subtitle?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   narrow?: boolean;
@@ -50,8 +48,7 @@ export function Page({
     <div className={narrow ? "mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8" : "mx-auto max-w-page px-4 py-6 sm:px-6 sm:py-8"}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-fg">{title}</h1>
-          {subtitle && <p className="mt-1 text-base text-fg-secondary">{subtitle}</p>}
+          <h1 className="heading-page">{title}</h1>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -64,7 +61,7 @@ export function Page({
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mt-4 flex items-center justify-between gap-3">
-      <h2 className="text-lg font-semibold text-fg">{children}</h2>
+      <h2 className="heading-section">{children}</h2>
       {action}
     </div>
   );

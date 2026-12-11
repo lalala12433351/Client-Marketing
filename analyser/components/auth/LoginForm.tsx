@@ -64,9 +64,9 @@ export function LoginForm() {
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="grid size-8 place-items-center rounded-md hover:bg-black/[0.05] hover:text-fg"
+              className="grid size-8 place-items-center rounded-md hover:bg-fill-hover hover:text-fg"
             >
-              {showPassword ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+              {showPassword ? <EyeOff className="size-icon" /> : <Eye className="size-icon" />}
             </button>
           }
         />

@@ -50,7 +50,7 @@ export function Tabs({
           "relative flex h-10 shrink-0 items-center gap-1.5 rounded-t-md px-3 text-base font-medium transition-colors",
           selected
             ? "text-brand after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand"
-            : "text-fg-secondary hover:bg-black/[0.04] hover:text-fg",
+            : "text-fg-secondary hover:bg-fill-hover hover:text-fg",
         );
         const inner = (
           <>
@@ -108,7 +108,7 @@ export function SegmentedControl({
             onClick={() => onChange(t.id)}
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors",
-              on ? "bg-brand-soft text-brand" : "text-fg-secondary hover:bg-black/[0.04] hover:text-fg",
+              on ? "bg-brand-soft text-brand" : "text-fg-secondary hover:bg-fill-hover hover:text-fg",
             )}
           >
             {t.label}

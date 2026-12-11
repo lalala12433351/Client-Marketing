@@ -11,9 +11,9 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-primary-fg shadow-button-primary hover:bg-primary-hover",
-  secondary: "bg-surface text-fg shadow-[var(--shadow-button),0_0_0_1px_var(--color-border)] hover:bg-surface-hover",
-  tertiary: "text-fg hover:bg-black/[0.05]",
-  critical: "bg-critical text-white shadow-button-primary hover:bg-[#a30a1f]",
+  secondary: "bg-surface text-fg shadow-button-secondary hover:bg-surface-hover",
+  tertiary: "text-fg hover:bg-fill-hover active:bg-fill-pressed",
+  critical: "bg-critical text-white shadow-button-primary hover:bg-critical-hover",
   plain: "h-auto px-0 text-link hover:text-link-hover hover:underline active:translate-y-0",
 };
 

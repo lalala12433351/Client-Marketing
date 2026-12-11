@@ -27,7 +27,6 @@ export function CampaignsView() {
   return (
     <Page
       title="Campaigns"
-      subtitle="Every campaign running for you on Meta and Google."
       actions={
         <>
           <PeriodPicker />

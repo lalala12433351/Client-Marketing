@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "SEO" };
 
 export default function SeoPage() {
   return (
-    <Page title="SEO" subtitle="How people find you on Google without ads.">
+    <Page title="SEO">
       <Card>
         <EmptyState
           icon={SearchCheck}

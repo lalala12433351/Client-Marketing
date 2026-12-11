@@ -71,14 +71,13 @@ export function TopBar({
           className="relative grid size-9 place-items-center rounded-md text-fg transition-colors hover:bg-topbar-input"
           aria-label={notificationCount ? `Notifications, ${notificationCount} unread` : "Notifications"}
         >
-          <Bell className="size-[18px]" />
+          <Bell className="size-icon" />
           {notificationCount > 0 && (
-            <span className="tabular absolute right-1 top-1 min-w-4 rounded-full bg-critical px-1 text-center text-[10px] font-semibold leading-4 text-white ring-2 ring-sidebar">
+            <span className="tabular absolute right-1 top-1 min-w-4 rounded-full bg-critical px-1 text-center text-2xs font-semibold leading-4 text-white ring-2 ring-sidebar">
               {notificationCount > 9 ? "9+" : notificationCount}
             </span>
           )}
         </button>
-        <span aria-hidden className="mx-1.5 h-5 w-px bg-border-strong" />
         {accountSlot ?? (
           <button
             type="button"

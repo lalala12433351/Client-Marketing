@@ -5,14 +5,18 @@
  * Semantic names only, so a dark theme can later swap values without touching components.
  * Rule: no dots, swatches or bullet markers anywhere; colour goes on the data itself (bars, lines, numbers).
  * Rule: grey UI, one blue for data, green/amber/red only for status and deltas. No per-metric or per-channel hues.
- * No gradients, no decorative icon tiles on KPI cards. See "Rules" on /design-system.
+ * No gradients, no decorative icon tiles on KPI cards. See "Principles" on /design-system and DESIGN.md.
  * `static` keeps every token in the CSS, since charts and accents read them through inline var().
+ *
+ * Never reach for a raw hex, `[arbitrary]` value or `black/[…]` in a component: add or reuse a token here.
  */
 @theme static {
   /* Typography */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.875rem;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.8125rem;
@@ -42,6 +46,9 @@
   --color-topbar-input-hover: rgb(0 0 0 / 0.08);
   --color-topbar-search: #ffffff;
   --color-tooltip: #1a1a1a;
+  /* Hover and pressed wash for transparent controls (tertiary buttons, tabs, icon actions). */
+  --color-fill-hover: rgb(0 0 0 / 0.05);
+  --color-fill-pressed: rgb(0 0 0 / 0.08);
   --color-overlay: rgb(0 0 0 / 0.45);
 
   /* Text */
@@ -70,12 +77,15 @@
   --color-brand-fg: #ffffff;
 
   /* Status */
+  /* Status. `*` is text and icons, `*-bg` is a callout surface, `*-fill` is a bar or ring on white. */
   --color-success: #047b5d;
   --color-success-bg: #cdfee1;
   --color-critical: #c70a24;
   --color-critical-bg: #fee9e8;
+  --color-critical-hover: #a30a1f;
   --color-warning: #8a6116;
   --color-warning-bg: #fff1e3;
+  --color-warning-fill: #e0a42a;
   --color-info: #00527c;
   --color-info-bg: #eaf4ff;
   --color-neutral-bg: #e3e3e3;
@@ -92,17 +102,19 @@
   --color-chart-grid: #f0f0f0;
   --color-chart-previous: #d4d4d4;
 
-  /* Messages: full-page thread. Cool grey backdrop, navy own bubbles, white replies. */
-  --color-chat-bg: #f3f4f6;
-  --color-chat-pill: #e5e8ec;
-  --color-chat-out: #1b3352;
-  --color-chat-out-hover: #142840;
-  --color-chat-in: #ffffff;
-  --color-chat-meta: #6b7280;
-  --color-chat-send-disabled: #a3adb9;
-  --shadow-bubble: 0 1px 2px rgb(16 24 40 / 0.05);
+  /* Identity: avatars only, so a workspace keeps its colour everywhere. Never use these for data or status. */
+  --color-avatar-fg: #1a1a1a;
+  --color-avatar-1: #36d399;
+  --color-avatar-2: #7cc4fa;
+  --color-avatar-3: #fbbf77;
+  --color-avatar-4: #c4b5fd;
+  --color-avatar-5: #f9a8d4;
+  --color-avatar-6: #a7e3d5;
+  --color-avatar-7: #fde68a;
+  --color-avatar-8: #cbd5e1;
 
-  /* Radius */
+  /* Radius: xs checkboxes, sm small chips, md controls, lg cards, xl modals. */
+  --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
@@ -112,10 +124,13 @@
   --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 0 0 rgb(0 0 0 / 0.08);
   --shadow-popover: 0 0 0 1px rgb(0 0 0 / 0.08), 0 4px 6px -2px rgb(0 0 0 / 0.08), 0 12px 24px -4px rgb(0 0 0 / 0.16);
   --shadow-button: 0 1px 0 0 rgb(0 0 0 / 0.08), inset 0 -1px 0 0 rgb(0 0 0 / 0.12);
+  --shadow-button-secondary: 0 1px 0 0 rgb(0 0 0 / 0.08), inset 0 -1px 0 0 rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
+  --shadow-nav-active: 0 1px 0 0 rgb(0 0 0 / 0.06);
   --shadow-button-primary: 0 1px 0 0 rgb(0 0 0 / 0.2), inset 0 1px 0 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 0 rgb(0 0 0 / 0.25);
   --shadow-modal: 0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -12px rgb(0 0 0 / 0.3);
 
-  /* Layout */
+  /* Layout. Spacing otherwise follows Tailwind's 4px scale: 1 (4) · 2 (8) · 3 (12) · 4 (16) · 5 (20) · 6 (24) · 8 (32). */
+  --spacing-icon: 1.125rem; /* 18px: nav and toolbar icons. Inline icons are size-4, empty states size-5. */
   --spacing-topbar: 3.5rem;
   --spacing-sidebar: 17rem;
   --container-page: 70rem;
@@ -170,6 +185,58 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Type roles. Use these instead of composing size + weight by hand, so every heading of one kind matches.
+ * page h1 → section h2 (between card groups) → card h3 → sub h4 (list rows, form groups, small cards).
+ */
+@utility heading-page {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-fg);
+}
+@utility heading-section {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+@utility heading-card {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-fg);
+}
+@utility heading-sub {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+/* Headline number on KPI and stat cards. */
+@utility metric {
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+/* Secondary number in a row of stats. */
+@utility metric-sm {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Supporting line under a title or number. */
+@utility caption {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-fg-secondary);
 }
 
 /* Label for a metric that has a definition: dotted underline, tooltip on hover. */

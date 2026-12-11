@@ -8,14 +8,14 @@ import { AiSummary } from "@/components/data/AiSummary";
 import { Timeline } from "@/components/data/Timeline";
 import { Page } from "@/components/shell/AppShell";
 import { Avatar } from "@/components/ui/Avatar";
-import { LinkButton } from "@/components/ui/Button";
 import { Card, CardHeader, CardSection } from "@/components/ui/Card";
 import { Delta } from "@/components/ui/Delta";
 import { SegmentedControl } from "@/components/ui/Tabs";
 import { dataColor } from "@/lib/colors";
 import { formatCompact, formatCurrency, formatCurrencyCompact, formatDelta, formatNumber, formatPointsDelta } from "@/lib/format";
 import { accountChanges, contact, dayLabels, overview as o, ratio, reach, reachPlatforms, sum } from "@/lib/mock/client";
-import { DownloadReportButton, PeriodPicker, Stat } from "./shared";
+import { Stat } from "@/components/ui/Stat";
+import { DownloadReportButton, PeriodPicker } from "./shared";
 
 type Metric = "spend" | "leads" | "cpl" | "ctr";
 
@@ -57,7 +57,6 @@ export function OverviewView() {
   return (
     <Page
       title="Overview"
-      subtitle={`Good to see you, ${contact.firstName}. Here’s how your marketing did.`}
       actions={
         <>
           <PeriodPicker />
@@ -129,7 +128,6 @@ export function OverviewView() {
             <span className="font-semibold">{contact.manager}:</span> {o.managerNote.text}{" "}
             <span className="text-fg-secondary">{o.managerNote.next}</span>
           </p>
-          <LinkButton href="/messages">Reply</LinkButton>
         </CardSection>
       </Card>
 
@@ -187,8 +185,8 @@ function ReachColumn({
   return (
     <CardSection className="flex flex-col gap-4">
       <div>
-        <p className="text-base font-semibold text-fg">{title}</p>
-        <p className="mt-0.5 text-sm text-fg-secondary">{definition}</p>
+        <p className="heading-sub">{title}</p>
+        <p className="caption mt-0.5">{definition}</p>
       </div>
       {data.empty ? (
         <p className="text-base text-fg-secondary">No {title.toLowerCase()} reach from this platform.</p>

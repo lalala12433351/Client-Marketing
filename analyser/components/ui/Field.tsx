@@ -125,7 +125,7 @@ export function Checkbox({
         <input
           id={id}
           type="checkbox"
-          className="peer size-4 appearance-none rounded-[4px] border border-border-input bg-surface checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+          className="peer size-4 appearance-none rounded-xs border border-border-input bg-surface checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
           {...rest}
         />
         <Check className="pointer-events-none absolute size-3 text-white opacity-0 peer-checked:opacity-100" strokeWidth={3} />

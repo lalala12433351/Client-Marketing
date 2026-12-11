@@ -43,7 +43,7 @@ export function AiSummary({
   return (
     <Card>
       <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
-        <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-fg">
+        <h3 className="heading-card flex items-center gap-2">
           <Sparkles className="size-4 text-fg-secondary" strokeWidth={2} aria-hidden />
           AI Summary
         </h3>
@@ -137,7 +137,7 @@ function IconAction({
         aria-pressed={pressed}
         onClick={onClick}
         className={cn(
-          "inline-flex size-7 items-center justify-center rounded-md transition-colors duration-100 hover:bg-black/[0.05] hover:text-fg",
+          "inline-flex size-7 items-center justify-center rounded-md transition-colors duration-100 hover:bg-fill-hover hover:text-fg",
           pressed ? "text-fg" : "text-fg-secondary",
         )}
       >

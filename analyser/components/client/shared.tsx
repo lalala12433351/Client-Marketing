@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, FileSpreadsheet } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { DateRangePicker, resolvePreset, type DateRange, type RangePreset } from "@/components/data/DateRangePicker";
 import { Badge, type Tone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -29,7 +29,7 @@ export function PeriodPicker() {
 export function DownloadReportButton() {
   return (
     <Tooltip content="Download report">
-      <Button variant="tertiary" iconOnly aria-label="Download report" icon={<Download className="size-[18px]" />} onClick={() => window.print()} />
+      <Button variant="tertiary" iconOnly aria-label="Download report" icon={<Download className="size-icon" />} onClick={() => window.print()} />
     </Tooltip>
   );
 }
@@ -47,7 +47,7 @@ export function ExportButton({ filename, rows }: { filename: string; rows: (stri
   };
   return (
     <Tooltip content="Export to Excel">
-      <Button variant="tertiary" iconOnly aria-label="Export to Excel" icon={<FileSpreadsheet className="size-[18px]" />} onClick={onClick} />
+      <Button variant="tertiary" iconOnly aria-label="Export to Excel" icon={<FileSpreadsheet className="size-icon" />} onClick={onClick} />
     </Tooltip>
   );
 }
@@ -56,14 +56,4 @@ const statusTone: Record<Status, Tone> = { Active: "success", Learning: "warning
 
 export function StatusBadge({ status }: { status: Status }) {
   return <Badge tone={statusTone[status]}>{status}</Badge>;
-}
-
-/** Small label/value pair for rows of secondary stats. */
-export function Stat({ label, value, className }: { label: ReactNode; value: ReactNode; className?: string }) {
-  return (
-    <div className={className}>
-      <div className="text-sm text-fg-secondary">{label}</div>
-      <div className="tabular mt-0.5 text-lg font-semibold text-fg">{value}</div>
-    </div>
-  );
 }

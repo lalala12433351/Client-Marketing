@@ -15,24 +15,20 @@ import { SegmentedControl } from "@/components/ui/Tabs";
 import { Term } from "@/components/ui/Tooltip";
 import { categorical, dataColor } from "@/lib/colors";
 import { formatCompact, formatDelta, formatNumber, formatPointsDelta } from "@/lib/format";
-import { dayLabels, website as w, workspaces } from "@/lib/mock/client";
-import { PeriodPicker, Stat } from "./shared";
+import { dayLabels, website as w } from "@/lib/mock/client";
+import { Divider } from "@/components/ui/Divider";
+import { Stat } from "@/components/ui/Stat";
+import { PeriodPicker } from "./shared";
 
 export function WebsiteView() {
   const [range, setRange] = useState<"this" | "both">("both");
   const [chartType, setChartType] = useState<TrendType>("line");
-  const site = workspaces[0].site;
   const sourceTotal = w.sources.reduce((a, s) => a + s.value, 0);
   const formTotal = w.formBreakdown.reduce((a, f) => a + f.value, 0);
 
   return (
     <Page
       title="Website"
-      subtitle={
-        <span className="inline-flex items-center gap-2">
-          {site} <Badge tone="success">Live</Badge>
-        </span>
-      }
       actions={<PeriodPicker />}
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -77,7 +73,7 @@ export function WebsiteView() {
                   { id: "this", label: "This period" },
                 ]}
               />
-              <span aria-hidden className="h-5 w-px bg-border" />
+              <Divider orientation="vertical" />
               <ChartTypeSwitch value={chartType} onChange={setChartType} />
             </>
           }
@@ -193,7 +189,7 @@ function SpeedScore({ label, value }: { label: string; value: number }) {
       <div className="relative">
         <ProgressRing value={value / 100} size={96} thickness={9} color={color} track="var(--color-neutral-bg)" label={`${label}: ${value} out of 100`} />
         <span className="absolute inset-0 grid place-items-center">
-          <span className="tabular text-2xl font-bold" style={{ color }}>{value}</span>
+          <span className="metric" style={{ color }}>{value}</span>
         </span>
       </div>
       <span className="text-sm font-medium text-fg-secondary">{label}</span>

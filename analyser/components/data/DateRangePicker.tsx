@@ -95,7 +95,7 @@ export function DateRangePicker({
         trigger={({ props }) =>
           iconOnly ? (
             <Tooltip content={label}>
-              <Button {...props} variant="tertiary" iconOnly aria-label={`Date range: ${label}`} icon={<Calendar className="size-[18px]" />} />
+              <Button {...props} variant="tertiary" iconOnly aria-label={`Date range: ${label}`} icon={<Calendar className="size-icon" />} />
             </Tooltip>
           ) : (
             <Button {...props} variant="tertiary" className="border border-fg" icon={<Calendar className="size-4" />}>

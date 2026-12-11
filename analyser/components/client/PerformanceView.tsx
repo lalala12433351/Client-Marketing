@@ -17,7 +17,9 @@ import { SegmentedControl, Tabs } from "@/components/ui/Tabs";
 import { formatCompact, formatCurrency, formatCurrencyCompact, formatDelta, formatNumber, formatPointsDelta } from "@/lib/format";
 import { dataColor } from "@/lib/colors";
 import { channels, dayLabels, ratio, searchTermCost, type Ad, type Channel, type ChannelId } from "@/lib/mock/client";
-import { ExportButton, PeriodPicker, Stat, StatusBadge } from "./shared";
+import { Divider } from "@/components/ui/Divider";
+import { Stat } from "@/components/ui/Stat";
+import { ExportButton, PeriodPicker, StatusBadge } from "./shared";
 
 const channelRoutes: Record<ChannelId, string> = {
   facebook: "/performance/facebook",
@@ -35,7 +37,6 @@ export function PerformanceView({ channel: id }: { channel: ChannelId }) {
   return (
     <Page
       title="Performance marketing"
-      subtitle="Paid ads on Meta and Google, with what each rupee brought back."
       actions={
         <>
           <PeriodPicker />
@@ -126,7 +127,7 @@ function TrendCard({ ch }: { ch: Channel }) {
                 { id: "cost", label: ch.costLabel },
               ]}
             />
-            <span aria-hidden className="h-5 w-px bg-border" />
+            <Divider orientation="vertical" />
             <ChartTypeSwitch value={chartType} onChange={setChartType} />
           </>
         }
@@ -156,7 +157,7 @@ function BudgetCard({ ch }: { ch: Channel }) {
       <CardHeader title="Ad budget" action={<Badge tone={onTrack ? "success" : "warning"}>{onTrack ? "On track" : "Over budget"}</Badge>} />
       <CardSection className="flex flex-1 flex-col gap-4">
         <div>
-          <p className="tabular text-2xl font-bold tracking-tight">
+          <p className="metric">
             {formatCurrency(ch.spend)} <span className="text-base font-medium text-fg-secondary">of {formatCurrency(ch.budget.total)}</span>
           </p>
           <ProgressBar className="mt-3 h-2.5" value={used} label="Budget used" />

@@ -36,7 +36,7 @@ export function KpiCard({ label, definition, value, delta, caption, selected, on
           )}
         </div>
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <span className="tabular text-2xl font-bold tracking-tight text-fg">{value}</span>
+          <span className="metric text-fg">{value}</span>
           {!delta && !caption && <Minus className="size-4 text-fg-disabled" aria-label="No comparison" />}
         </div>
         {delta && (

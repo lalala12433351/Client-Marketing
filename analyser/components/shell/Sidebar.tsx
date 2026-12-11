@@ -111,11 +111,11 @@ function NavItem({ item, pathname }: { item: NavLink; pathname: string }) {
         className={cn(
           "flex h-10 items-center gap-3 rounded-lg px-3 text-base transition-colors",
           expanded
-            ? "bg-nav-active font-semibold text-fg shadow-[0_1px_0_0_rgb(0_0_0/0.06)]"
+            ? "bg-nav-active font-semibold text-fg shadow-nav-active"
             : "font-medium text-fg-secondary hover:bg-nav-hover hover:text-fg",
         )}
       >
-        {Icon && <Icon className="size-[18px] shrink-0" strokeWidth={expanded ? 2 : 1.75} />}
+        {Icon && <Icon className="size-icon shrink-0" strokeWidth={expanded ? 2 : 1.75} />}
         <span className="flex-1 truncate">{item.label}</span>
         {item.count != null && item.count > 0 && (
           <span className="tabular text-xs font-semibold text-fg">{item.count}</span>

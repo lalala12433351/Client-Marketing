@@ -23,8 +23,8 @@ export function StatCard({
   return (
     <Card className="flex flex-col">
       <CardSection className="flex-1">
-        <h3 className="text-base font-semibold text-fg">{title}</h3>
-        {value != null && <p className="tabular mt-1 text-2xl font-bold tracking-tight">{value}</p>}
+        <h3 className="heading-sub">{title}</h3>
+        {value != null && <p className="metric mt-1">{value}</p>}
         {children && <div className="mt-2 text-base text-fg-secondary">{children}</div>}
       </CardSection>
       {footer && (

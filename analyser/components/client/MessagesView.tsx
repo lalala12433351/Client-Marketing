@@ -1,218 +1,211 @@
 "use client";
 
-import { ArrowUp, Paperclip, Phone, Smile, X } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
-import { ChatBubble, DayDivider, type ChatQuote } from "@/components/data/ChatBubble";
-import { Avatar } from "@/components/ui/Avatar";
-import { cn } from "@/lib/cn";
-import { thread, type Message } from "@/lib/mock/client";
-
-type ChatMessage = Message & { reactions?: string[]; quote?: ChatQuote };
+import { useEffect, useRef, useState } from "react";
+import { Page } from "@/components/shell/AppShell";
+import { Button } from "@/components/ui/Button";
+import { Card, CardHeader } from "@/components/ui/Card";
+import { Divider } from "@/components/ui/Divider";
+import { Banner } from "@/components/ui/Feedback";
+import { Select } from "@/components/ui/Field";
+import { FileLink, List, ListItem } from "@/components/ui/List";
+import { channels, thread, type ChannelId, type Message } from "@/lib/mock/client";
 
 const TEAM = "Arcle Team";
-const EMOJI = ["😀", "😂", "😊", "😍", "🙏", "👍", "👏", "🙌", "🔥", "🎉", "💯", "✅", "❤️", "🤔", "😅", "👀"];
 
-const iconButton =
-  "grid size-10 shrink-0 place-items-center rounded-full text-chat-meta transition-colors hover:bg-surface-hover hover:text-fg";
+const campaigns = (Object.keys(channels) as ChannelId[]).flatMap((id) => channels[id].campaigns.map((c) => c.name));
+
+type Template = {
+  id: string;
+  title: string;
+  description: string;
+  /** One choice the client fills in; the message is built from it. */
+  field?: { label: string; options: string[] };
+  message: (value: string) => string;
+};
+
+/** The only requests a client can send. Each one maps to a task the team already handles. */
+const TEMPLATES: Template[] = [
+  {
+    id: "call",
+    title: "Request a call",
+    description: "Someone from the team calls you at a time that suits you.",
+    field: { label: "When", options: ["Today", "Tomorrow morning", "Tomorrow afternoon", "This week"] },
+    message: (v) => `Please call me ${v.toLowerCase()}.`,
+  },
+  {
+    id: "report",
+    title: "Send me a report",
+    description: "A PDF summary of spend, leads and sales.",
+    field: { label: "Period", options: ["Last 7 days", "Last 30 days", "This month", "Last month"] },
+    message: (v) => `Please send me a performance report for ${v.toLowerCase()}.`,
+  },
+  {
+    id: "pause",
+    title: "Pause a campaign",
+    description: "Stop spending on one campaign until you ask to restart it.",
+    field: { label: "Campaign", options: campaigns },
+    message: (v) => `Please pause “${v}”.`,
+  },
+  {
+    id: "budget",
+    title: "Increase a budget",
+    description: "Put more money behind a campaign that’s working.",
+    field: { label: "Campaign", options: campaigns },
+    message: (v) => `I’d like to increase the budget on “${v}”. Please suggest an amount.`,
+  },
+  {
+    id: "leads",
+    title: "Flag poor-quality leads",
+    description: "Leads aren’t answering or aren’t the right fit.",
+    field: { label: "Channel", options: (Object.keys(channels) as ChannelId[]).map((id) => channels[id].name) },
+    message: (v) => `Leads from ${v} aren’t converting well. Can you take a look?`,
+  },
+];
 
 function nowLabel() {
   return new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).toUpperCase();
 }
 
-function fileMeta(file: File) {
-  const ext = file.name.split(".").pop()?.toUpperCase() ?? "File";
-  const kb = file.size / 1024;
-  return `${ext} · ${kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(kb))} KB`}`;
+/** Minutes since midnight from "10:40 AM"; null if it can't be read. */
+function minutes(time: string) {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(time.trim());
+  if (!m) return null;
+  const h = (Number(m[1]) % 12) + (m[3].toUpperCase() === "PM" ? 12 : 0);
+  return h * 60 + Number(m[2]);
 }
 
-/** Full-page client ↔ account-team chat. Sending is local until the messages API exists. */
-export function MessagesView() {
-  const [messages, setMessages] = useState<ChatMessage[]>(thread);
-  const [draft, setDraft] = useState("");
-  const [replyTo, setReplyTo] = useState<ChatQuote | null>(null);
-  const [emojiOpen, setEmojiOpen] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLTextAreaElement>(null);
-  const file = useRef<HTMLInputElement>(null);
-  const emojiBox = useRef<HTMLDivElement>(null);
+type Group = { day: string; from: Message["from"]; time: string; items: Message[] };
 
+/** Consecutive messages from one sender, on one day, within 10 minutes of each other, share a header. */
+function group(messages: Message[]): Group[] {
+  const groups: Group[] = [];
+  for (const m of messages) {
+    const day = m.day ?? "Today";
+    const last = groups.at(-1);
+    const prev = last?.items.at(-1);
+    const a = prev && minutes(prev.time);
+    const b = minutes(m.time);
+    const close = a != null && b != null && b - a <= 10;
+    if (last && last.day === day && last.from === m.from && close) last.items.push(m);
+    else groups.push({ day, from: m.from, time: m.time, items: [m] });
+  }
+  return groups;
+}
+
+/** Oldest at the top, newest at the bottom, scrolled to the latest message. */
+function Conversation({ messages }: { messages: Message[] }) {
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [messages.length]);
 
-  useEffect(() => {
-    if (!emojiOpen) return;
-    const close = (e: MouseEvent) => {
-      if (!emojiBox.current?.contains(e.target as Node)) setEmojiOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [emojiOpen]);
-
-  const push = (m: Omit<ChatMessage, "id" | "from" | "time" | "status">) => {
-    setMessages((all) => [
-      ...all,
-      { id: `local-${all.length}`, from: "me", time: nowLabel(), status: "Sent", quote: replyTo ?? undefined, ...m },
-    ]);
-    setReplyTo(null);
-  };
-
-  const send = (text: string) => {
-    const t = text.trim();
-    if (!t) return;
-    push({ text: t });
-    setDraft("");
-    input.current?.focus();
-  };
-
-  const react = (id: string, emoji: string) =>
-    setMessages((all) =>
-      all.map((m) => {
-        if (m.id !== id) return m;
-        const has = m.reactions?.includes(emoji);
-        return { ...m, reactions: has ? m.reactions!.filter((r) => r !== emoji) : [...(m.reactions ?? []), emoji] };
-      }),
-    );
-
-  const reply = (m: ChatMessage) => {
-    setReplyTo({ author: m.from === "me" ? "You" : TEAM, text: m.text ?? m.attachment?.name ?? "" });
-    input.current?.focus();
-  };
-
-  const canSend = draft.trim().length > 0;
+  const groups = group(messages);
+  const lastMine = [...messages].reverse().find((m) => m.from === "me");
 
   return (
-    <div className="flex h-[calc(100dvh-var(--spacing-topbar))] flex-col bg-chat-bg">
-      <header className="flex shrink-0 items-center gap-3 border-b border-border bg-surface px-4 py-3 sm:px-6">
-        <Avatar initials="AT" size="lg" />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-lg font-semibold leading-6 text-fg">{TEAM}</h1>
-          <p className="truncate text-sm text-chat-meta">Online · usually replies within a few hours</p>
-        </div>
-        <button type="button" aria-label="Request a call" className={iconButton} onClick={() => send("Please call me")}>
-          <Phone className="size-5" />
-        </button>
-      </header>
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6" aria-live="polite">
-        {messages.map((m, i) => {
-          const prev = messages[i - 1];
-          const next = messages[i + 1];
-          const day = m.day ?? "Today";
-          const newDay = !prev || (prev.day ?? "Today") !== day;
-          return (
-            <Fragment key={m.id}>
-              {newDay && <DayDivider>{day}</DayDivider>}
-              <ChatBubble
-                from={m.from}
-                time={m.time}
-                status={m.status}
-                attachment={m.attachment}
-                quote={m.quote}
-                reactions={m.reactions}
-                first={newDay || prev.from !== m.from}
-                last={!next || next.from !== m.from || (next.day ?? "Today") !== day}
-                onReact={(e) => react(m.id, e)}
-                onReply={() => reply(m)}
-              >
-                {m.text}
-              </ChatBubble>
-            </Fragment>
-          );
-        })}
-        <div ref={end} />
-      </div>
-
-      <div className="shrink-0 border-t border-border bg-surface px-4 pb-3 pt-3 sm:px-6">
-        {replyTo && (
-          <div className="mb-2 flex items-start gap-3 rounded-lg border-l-2 border-chat-out bg-chat-bg px-3 py-2 sm:ml-[5.5rem]">
-            <div className="min-w-0 flex-1 text-sm">
-              <span className="block text-xs font-semibold text-fg">Replying to {replyTo.author}</span>
-              <span className="block truncate text-fg-secondary">{replyTo.text}</span>
-            </div>
-            <button type="button" aria-label="Cancel reply" onClick={() => setReplyTo(null)} className="text-chat-meta hover:text-fg">
-              <X className="size-4" />
-            </button>
-          </div>
-        )}
-
-        <form
-          className="flex items-end gap-1"
-          onSubmit={(e) => {
-            e.preventDefault();
-            send(draft);
-          }}
-        >
-          <input
-            ref={file}
-            type="file"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) push({ attachment: { name: f.name, meta: fileMeta(f) } });
-              e.target.value = "";
-            }}
-          />
-          <button type="button" aria-label="Attach a file" className={iconButton} onClick={() => file.current?.click()}>
-            <Paperclip className="size-5" />
-          </button>
-          <div ref={emojiBox} className="relative">
-            <button
-              type="button"
-              aria-label="Emoji"
-              aria-expanded={emojiOpen}
-              className={cn(iconButton, emojiOpen && "bg-surface-hover text-fg")}
-              onClick={() => setEmojiOpen((o) => !o)}
-            >
-              <Smile className="size-5" />
-            </button>
-            {emojiOpen && (
-              <div className="absolute bottom-full left-0 z-20 mb-2 grid w-64 animate-pop-in grid-cols-8 gap-0.5 rounded-xl border border-border bg-surface p-2 shadow-popover">
-                {EMOJI.map((e) => (
-                  <button
-                    key={e}
-                    type="button"
-                    className="grid size-7 place-items-center rounded-md text-lg hover:bg-surface-hover"
-                    onClick={() => {
-                      setDraft((d) => d + e);
-                      input.current?.focus();
-                    }}
-                  >
-                    {e}
-                  </button>
+    <div ref={box} className="max-h-[36rem] overflow-y-auto px-4 py-4 sm:px-5">
+      <ol className="flex flex-col gap-5">
+        {groups.map((g, i) => (
+          <li key={g.items[0].id} className="flex flex-col gap-5">
+            {g.day !== groups[i - 1]?.day && (
+              <Divider label={g.day} />
+            )}
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm font-semibold text-fg">{g.from === "me" ? "You" : TEAM}</span>
+                <span className="caption tabular shrink-0">{g.time}</span>
+              </div>
+              <div className="mt-1 flex flex-col gap-2">
+                {g.items.map((m) => (
+                  <div key={m.id}>
+                    {m.text && <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-fg">{m.text}</p>}
+                    {m.attachment && <FileLink name={m.attachment.name} meta={m.attachment.meta} />}
+                    {m === lastMine && m.status && <p className="caption mt-1">{m.status}</p>}
+                  </div>
                 ))}
               </div>
-            )}
-          </div>
-          <textarea
-            ref={input}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                send(draft);
-              }
-              if (e.key === "Escape") setReplyTo(null);
-            }}
-            rows={1}
-            aria-label={`Message ${TEAM}`}
-            placeholder={`Message ${TEAM}`}
-            className="field-sizing-content ml-1 max-h-40 min-h-11 flex-1 resize-none rounded-2xl border border-border-strong bg-surface px-4 py-2.5 text-base leading-6 text-fg transition-[border-color,box-shadow] placeholder:text-chat-meta hover:border-fg-disabled focus:border-chat-out focus:outline-none focus:ring-4 focus:ring-chat-out/10"
-          />
-          <button
-            type="submit"
-            aria-label="Send"
-            disabled={!canSend}
-            className={cn(
-              "ml-1 grid size-11 shrink-0 place-items-center rounded-full text-white transition-colors",
-              canSend ? "bg-chat-out hover:bg-chat-out-hover" : "bg-chat-send-disabled",
-            )}
-          >
-            <ArrowUp className="size-5" />
-          </button>
-        </form>
-      </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
+  );
+}
+
+/** Client → account team requests, picked from fixed templates. Sending is local until the messages API exists. */
+export function MessagesView() {
+  const [messages, setMessages] = useState<Message[]>(thread);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [sent, setSent] = useState(false);
+
+  const template = TEMPLATES.find((t) => t.id === selected);
+  const value = template ? (values[template.id] ?? template.field?.options[0] ?? "") : "";
+  const preview = template?.message(value);
+
+  const send = () => {
+    if (!preview) return;
+    setMessages((all) => [...all, { id: `local-${all.length}`, from: "me", time: nowLabel(), status: "Sent", text: preview }]);
+    setSelected(null);
+    setSent(true);
+  };
+
+  return (
+    <Page title="Messages">
+      {sent && (
+        <Banner tone="success" title="Request sent">
+          {TEAM} will reply here.
+        </Banner>
+      )}
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card>
+          <CardHeader title="New request" description="Pick what you need and we’ll take it from there." divider />
+          <List>
+            {TEMPLATES.map((t) => {
+              const active = t.id === selected;
+              return (
+                <ListItem
+                  key={t.id}
+                  title={t.title}
+                  description={t.description}
+                  selected={active}
+                  onSelect={() => {
+                    setSelected(active ? null : t.id);
+                    setSent(false);
+                  }}
+                >
+                      {t.field && (
+                        <Select
+                          label={t.field.label}
+                          value={value}
+                          onChange={(e) => setValues((v) => ({ ...v, [t.id]: e.target.value }))}
+                          options={t.field.options.map((o) => ({ value: o, label: o }))}
+                        />
+                      )}
+                      <div className="rounded-md border border-border bg-surface px-3 py-2.5">
+                        <p className="caption">Message</p>
+                        <p className="mt-0.5 text-base text-fg">{preview}</p>
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <Button variant="tertiary" onClick={() => setSelected(null)}>
+                          Cancel
+                        </Button>
+                        <Button variant="primary" onClick={send}>
+                          Send to {TEAM}
+                        </Button>
+                      </div>
+                </ListItem>
+              );
+            })}
+          </List>
+        </Card>
+
+        <Card>
+          <CardHeader title="Conversation" description={TEAM} divider />
+          <Conversation messages={messages} />
+        </Card>
+      </div>
+    </Page>
   );
 }

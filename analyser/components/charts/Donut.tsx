@@ -150,7 +150,7 @@ export function ProgressBar({
   className?: string;
   label: string;
 }) {
-  const colors = { brand: "bg-chart-line", warning: "bg-[#e0a42a]", critical: "bg-critical", success: "bg-success" };
+  const colors = { brand: "bg-chart-line", warning: "bg-warning-fill", critical: "bg-critical", success: "bg-success" };
   const v = Math.min(1, Math.max(0, value));
   return (
     <div

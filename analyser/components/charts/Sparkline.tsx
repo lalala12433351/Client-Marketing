@@ -1,10 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { Area, AreaChart, Line, LineChart, ResponsiveContainer, YAxis } from "recharts";
 import { cn } from "@/lib/cn";
-import { areaPath, scalePoints, smoothPath } from "./path";
 
-/** Decorative trend line with soft area fill. Stretches to its container. */
+/** Small trend line (Recharts) for table rows and compact cards. Stretches to its container. */
 export function Sparkline({
   values,
   className,
@@ -19,27 +18,29 @@ export function Sparkline({
   /** Accessible summary, e.g. "Net sales trend, rising". Omit for purely decorative use. */
   label?: string;
 }) {
-  const id = useId();
-  const W = 200;
-  const H = 60;
-  const pts = scalePoints(values, W, H - 2, { pad: 0.15 }).map((p) => ({ x: p.x, y: p.y + 1 }));
+  const data = values.map((v, i) => ({ i, v }));
+  const margin = { top: 2, right: 1, bottom: 2, left: 1 };
+  const domain: [number, string] = [Math.min(0, ...values), "dataMax"];
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="none"
+    <div
       className={cn("block h-16 w-full", className)}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <defs>
-        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.12" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {fill && <path d={areaPath(pts, H)} fill={`url(#${id})`} />}
-      <path d={smoothPath(pts)} fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-    </svg>
+      <ResponsiveContainer width="100%" height="100%">
+        {fill ? (
+          <AreaChart data={data} margin={margin}>
+            <YAxis hide domain={domain} />
+            <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.5} fill={color} fillOpacity={0.08} isAnimationActive={false} dot={false} />
+          </AreaChart>
+        ) : (
+          <LineChart data={data} margin={margin}>
+            <YAxis hide domain={domain} />
+            <Line type="monotone" dataKey="v" stroke={color} strokeWidth={1.5} dot={false} isAnimationActive={false} />
+          </LineChart>
+        )}
+      </ResponsiveContainer>
+    </div>
   );
 }

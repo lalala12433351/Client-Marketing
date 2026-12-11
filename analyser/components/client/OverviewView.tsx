@@ -81,7 +81,6 @@ export function OverviewView() {
           definition="Total spent on Meta and Google Ads in this period."
           value={formatCurrency(totalSpend)}
           delta={{ value: o.deltas.spend, label: formatDelta(o.deltas.spend), goodWhen: "neutral", caption: "vs last month" }}
-          trend={o.spend}
           selected={metric === "spend"}
           onSelect={() => setMetric("spend")}
         />
@@ -90,7 +89,6 @@ export function OverviewView() {
           definition="Form fills, calls and WhatsApp chats that came from ads."
           value={formatNumber(totalLeads)}
           delta={{ value: o.deltas.leads, label: formatDelta(o.deltas.leads), caption: "vs last month" }}
-          trend={o.leads}
           selected={metric === "leads"}
           onSelect={() => setMetric("leads")}
         />
@@ -99,7 +97,6 @@ export function OverviewView() {
           definition="Ad spend divided by leads. Lower is better."
           value={formatCurrency(Math.round(totalSpend / totalLeads))}
           delta={{ value: o.deltas.cpl, label: formatDelta(o.deltas.cpl), goodWhen: "down", caption: "cheaper vs last month" }}
-          trend={cpl}
           selected={metric === "cpl"}
           onSelect={() => setMetric("cpl")}
         />
@@ -108,7 +105,6 @@ export function OverviewView() {
           definition="Click-through rate: share of people who saw an ad and clicked it."
           value={`${avgCtr.toFixed(2)}%`}
           delta={{ value: o.deltas.ctrPts, label: formatPointsDelta(o.deltas.ctrPts), caption: "vs last month" }}
-          trend={o.ctr}
           selected={metric === "ctr"}
           onSelect={() => setMetric("ctr")}
         />

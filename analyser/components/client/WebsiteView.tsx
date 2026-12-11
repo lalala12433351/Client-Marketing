@@ -17,12 +17,6 @@ import { formatCompact, formatDelta, formatNumber, formatPointsDelta } from "@/l
 import { dayLabels, website as w, workspaces } from "@/lib/mock/client";
 import { PeriodPicker, Stat } from "./shared";
 
-const kpiTrend: Record<string, number[]> = {
-  Visitors: w.visitors,
-  Sessions: w.sessions,
-  "Form submissions": w.forms,
-};
-
 export function WebsiteView() {
   const [range, setRange] = useState<"this" | "both">("both");
   const site = workspaces[0].site;
@@ -47,7 +41,6 @@ export function WebsiteView() {
             definition={k.definition}
             value={formatNumber(k.value)}
             delta={{ value: k.delta, label: formatDelta(k.delta), caption: "vs last month" }}
-            trend={kpiTrend[k.label]}
           />
         ))}
         <KpiCard

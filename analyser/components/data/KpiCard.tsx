@@ -1,7 +1,6 @@
 import { Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { Sparkline } from "@/components/charts/Sparkline";
 import { Card } from "@/components/ui/Card";
 import { Delta } from "@/components/ui/Delta";
 import { Term } from "@/components/ui/Tooltip";
@@ -13,7 +12,6 @@ export type KpiCardProps = {
   delta?: { value: number; label: string; goodWhen?: "up" | "down" | "neutral"; caption?: string };
   /** Plain caption shown instead of a delta, e.g. "84% of ₹90,000 this month". */
   caption?: ReactNode;
-  trend?: number[];
   /** When set, the card is a toggle that drives a larger chart. */
   selected?: boolean;
   onSelect?: () => void;
@@ -23,9 +21,9 @@ export type KpiCardProps = {
 
 /**
  * Headline metric: dotted-underline label, big value, change vs previous period,
- * sparkline bleeding to the bottom edge.
+ * or a plain caption.
  */
-export function KpiCard({ label, definition, value, delta, caption, trend, selected, onSelect, footer, className }: KpiCardProps) {
+export function KpiCard({ label, definition, value, delta, caption, selected, onSelect, footer, className }: KpiCardProps) {
   const selectable = onSelect != null;
   const body = (
     <>
@@ -46,7 +44,7 @@ export function KpiCard({ label, definition, value, delta, caption, trend, selec
         )}
         {caption && !delta && <p className="mt-1 text-sm text-fg-secondary">{caption}</p>}
       </div>
-      {trend && trend.length > 1 ? <div className="px-4 pb-4 pt-3 sm:px-5"><Sparkline values={trend} className="h-10" fill /></div> : <div className="h-4" />}
+      <div className="h-4" />
       {footer && <div className="border-t border-border px-4 py-3 text-sm text-fg-secondary sm:px-5">{footer}</div>}
     </>
   );

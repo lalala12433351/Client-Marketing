@@ -97,7 +97,6 @@ export function Showcase() {
             definition="Total spent on Meta and Google Ads."
             value={formatCurrency(sum(spend))}
             delta={{ value: 0.082, label: formatDelta(0.082), goodWhen: "neutral" }}
-            trend={spend}
             selected={isSpend}
             onSelect={() => setMetric("spend")}
           />
@@ -106,7 +105,6 @@ export function Showcase() {
             definition="Form fills, calls and WhatsApp chats from ads."
             value={formatNumber(sum(leads))}
             delta={{ value: 0.124, label: formatDelta(0.124), goodWhen: "up" }}
-            trend={leads}
             selected={!isSpend}
             onSelect={() => setMetric("leads")}
           />

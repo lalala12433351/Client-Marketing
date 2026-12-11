@@ -77,14 +77,12 @@ function ChannelKpis({ ch }: { ch: Channel }) {
       />
       <KpiCard
         label={ch.result.many}
-        trend={ch.daily.results}
         definition={ch.id === "google" ? "Actions counted as conversions: form fills, purchases and app installs." : "Form fills and WhatsApp chats from Meta ads."}
         value={formatNumber(ch.results)}
         delta={{ value: ch.resultsDelta, label: formatDelta(ch.resultsDelta), caption: "vs last month" }}
       />
       <KpiCard
         label={ch.costLabel}
-        trend={ratio(ch.daily.spend, ch.daily.results)}
         definition={`Spend divided by ${ch.result.many.toLowerCase()}. Lower is better.`}
         value={formatCurrency(ch.cost)}
         delta={{ value: ch.costDelta, label: formatDelta(ch.costDelta), goodWhen: "down", caption: "vs last month" }}

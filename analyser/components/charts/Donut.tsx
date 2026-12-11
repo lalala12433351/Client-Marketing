@@ -1,9 +1,13 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useSyncExternalStore, type ReactNode } from "react";
+import { Cell, Pie, PieChart, Tooltip, type TooltipContentProps } from "recharts";
+import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import { cn } from "@/lib/cn";
 
 export type DonutSegment = { label: string; value: number; color: string };
 
-/** Ring chart with a centred total. Segments are separated by a small gap. */
+/** Ring chart (Recharts) with a centred total. Segments are separated by a small gap. */
 export function Donut({
   segments,
   center,
@@ -19,40 +23,64 @@ export function Donut({
   className?: string;
   label: string;
 }) {
-  const r = (size - thickness) / 2;
-  const c = 2 * Math.PI * r;
-  const total = segments.reduce((s, x) => s + x.value, 0);
-  const gap = segments.filter((s) => s.value > 0).length > 1 ? 2 : 0;
-  let offset = 0;
+  const data = segments.filter((s) => s.value > 0);
+  const outer = size / 2;
+  const inner = outer - thickness;
+  // Recharts generates ids with Math.random(), so draw it on the client only; the server sends an empty track.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
 
   return (
-    <div className={cn("relative shrink-0", className)} style={{ width: size, height: size }}>
-      <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90" role="img" aria-label={label}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-chart-grid)" strokeWidth={thickness} />
-        {total > 0 &&
-          segments.map((s) => {
-            const len = (s.value / total) * c;
-            const dash = Math.max(len - gap, 0);
-            const el = (
-              <circle
-                key={s.label}
-                cx={size / 2}
-                cy={size / 2}
-                r={r}
-                fill="none"
-                stroke={s.color}
-                strokeWidth={thickness}
-                strokeDasharray={`${dash} ${c - dash}`}
-                strokeDashoffset={-offset}
-              >
-                <title>{s.label}</title>
-              </circle>
-            );
-            offset += len;
-            return el;
-          })}
-      </svg>
-      {center && <div className="absolute inset-0 grid place-items-center text-center">{center}</div>}
+    <div className={cn("relative shrink-0", className)} style={{ width: size, height: size }} role="img" aria-label={label}>
+      {!mounted ? (
+        <div className="size-full rounded-full" style={{ border: `${thickness}px solid var(--color-chart-grid)` }} />
+      ) : (
+        <PieChart width={size} height={size} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+          <Pie
+            data={[{ value: 1 }]}
+            dataKey="value"
+            innerRadius={inner}
+            outerRadius={outer}
+            fill="var(--color-chart-grid)"
+            stroke="none"
+            isAnimationActive={false}
+            tooltipType="none"
+          />
+          {data.length > 0 && (
+            <Pie
+              data={data}
+              dataKey="value"
+              nameKey="label"
+              innerRadius={inner}
+              outerRadius={outer}
+              startAngle={90}
+              endAngle={-270}
+              paddingAngle={data.length > 1 ? 1.5 : 0}
+              cornerRadius={2}
+              stroke="none"
+              animationDuration={500}
+            >
+              {data.map((s) => (
+                <Cell key={s.label} fill={s.color} />
+              ))}
+            </Pie>
+          )}
+          <Tooltip content={DonutTooltip} isAnimationActive={false} wrapperStyle={{ zIndex: 10 }} />
+        </PieChart>
+      )}
+      {center && <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">{center}</div>}
+    </div>
+  );
+}
+
+const noop = () => () => {};
+
+function DonutTooltip({ active, payload }: TooltipContentProps<ValueType, NameType>) {
+  const p = payload?.[0];
+  if (!active || !p || p.name == null) return null;
+  return (
+    <div className="rounded-lg bg-surface px-3 py-2 text-sm shadow-popover">
+      <div className="text-xs text-fg-secondary">{p.name}</div>
+      <div className="tabular font-semibold text-fg">{(p.payload as { display?: string }).display ?? Number(p.value).toLocaleString("en-IN")}</div>
     </div>
   );
 }

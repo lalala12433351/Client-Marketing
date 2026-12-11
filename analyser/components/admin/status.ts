@@ -4,7 +4,7 @@ import type { AdminClient, ConnectionState, InvoiceStatus } from "@/lib/mock/adm
 /** A client's status as shown on cards and the client header. Problems outrank "Active". */
 export function clientStatus(c: AdminClient, reasons: number): { label: string; tone: Tone } {
   if (c.status === "Archived") return { label: "Archived", tone: "neutral" };
-  if (c.status === "Paused") return { label: "Paused", tone: "neutral" };
+  if (c.status === "Paused") return { label: "Inactive", tone: "neutral" };
   return reasons ? { label: "Needs attention", tone: "critical" } : { label: "Active", tone: "success" };
 }
 

@@ -6,10 +6,14 @@ import { ROLE_COOKIE, roleFor, SESSION_COOKIE } from "./session";
 
 /**
  * Placeholder session until the backend has real auth.
- * Any well-formed email and a password of 8+ characters signs in; the cookie only marks the browser as signed in.
- * An @arcle.in email signs in to the internal view (`/admin`); anything else to the client app.
- * Swap `login` for a call to the auth API.
+ * Clients: any well-formed email and a password of 8+ characters signs in to the client app.
+ * Arcle team: only the default admin login below opens the internal view (`/admin`).
+ * The cookie only marks the browser as signed in. Swap `login` for a call to the auth API.
  */
+
+/** Default admin login until real accounts exist. Override with ADMIN_EMAIL / ADMIN_PASSWORD in `.env.local`. */
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL ?? "admin@arcle.in").toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "arcle-admin-2026";
 
 export type LoginState = {
   error?: string;
@@ -37,6 +41,9 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   if (fieldErrors.email || fieldErrors.password) return { fieldErrors, email };
 
   const role = roleFor(email);
+  if (role === "admin" && (email.toLowerCase() !== ADMIN_EMAIL || password !== ADMIN_PASSWORD)) {
+    return { error: "That email and password don’t match an Arcle team account.", email };
+  }
   const opts = {
     httpOnly: true,
     sameSite: "lax" as const,

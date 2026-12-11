@@ -1,11 +1,13 @@
 "use client";
 
-import { Plus, Users } from "lucide-react";
+import { Archive, MoreHorizontal, Plus, Power, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ClientCard } from "@/components/data/ClientCard";
 import { Page } from "@/components/shell/AppShell";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { MenuDivider, MenuItem, Popover } from "@/components/ui/Popover";
+import { useToast } from "@/components/ui/Toast";
 import { EmptyState } from "@/components/ui/Feedback";
 import { SearchInput, Select } from "@/components/ui/Field";
 import { SegmentedControl } from "@/components/ui/Tabs";
@@ -19,7 +21,8 @@ import { clientStatus } from "./status";
 type Filter = "all" | "active" | "attention" | "paused" | "archived";
 
 export function ClientsView() {
-  const { clients } = useAdminStore();
+  const { clients, dispatch } = useAdminStore();
+  const toast = useToast();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [manager, setManager] = useState("all");
@@ -74,7 +77,7 @@ export function ClientsView() {
               { id: "all", label: "All", count: live.length },
               { id: "active", label: "Active", count: count("active") },
               { id: "attention", label: "Needs attention", count: count("attention") },
-              { id: "paused", label: "Paused", count: count("paused") },
+              { id: "paused", label: "Inactive", count: count("paused") },
               ...(archived ? [{ id: "archived", label: "Archived", count: archived }] : []),
             ]}
           />
@@ -89,7 +92,7 @@ export function ClientsView() {
       </div>
 
       {shown.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map(({ c, reasons, h }) => (
             <ClientCard
               key={c.id}
@@ -103,10 +106,65 @@ export function ClientsView() {
                 { label: "Leads", value: formatNumber(h.leads), delta: { value: h.leadsDelta, label: formatDelta(h.leadsDelta) } },
                 { label: "CPL", value: formatCurrency(h.cpl) },
               ]}
-              updated={c.status === "Paused" && c.pausedOn ? `Paused ${c.pausedOn}` : c.updated}
+              updated={c.status === "Paused" && c.pausedOn ? `Deactivated ${c.pausedOn}` : c.updated}
               href={`/admin/clients/${c.id}`}
               messagesHref={`/admin/inbox?client=${c.id}`}
               unread={unreadCount(c)}
+              inactive={c.status !== "Active"}
+              actions={
+                <Popover
+                  align="end"
+                  trigger={({ props }) => (
+                    <Button {...props} variant="tertiary" size="sm" iconOnly aria-label={`More for ${c.name}`} className="rounded-full" icon={<MoreHorizontal className="size-4" />} />
+                  )}
+                >
+                  {(close) => (
+                    <>
+                      {c.status === "Active" ? (
+                        <MenuItem
+                          icon={<Power className="size-4" />}
+                          description="Stops reporting; ads show as paused"
+                          onSelect={() => {
+                            close();
+                            dispatch({ type: "status", id: c.id, status: "Paused" });
+                            toast(`${c.name} deactivated`);
+                          }}
+                        >
+                          Deactivate
+                        </MenuItem>
+                      ) : (
+                        <MenuItem
+                          icon={<Power className="size-4" />}
+                          onSelect={() => {
+                            close();
+                            dispatch({ type: "status", id: c.id, status: "Active" });
+                            toast(`${c.name} is active again`);
+                          }}
+                        >
+                          Reactivate
+                        </MenuItem>
+                      )}
+                      {c.status !== "Archived" && (
+                        <>
+                          <MenuDivider />
+                          <MenuItem
+                            destructive
+                            icon={<Archive className="size-4" />}
+                            description="Hides it from the list; the client can’t sign in"
+                            onSelect={() => {
+                              close();
+                              dispatch({ type: "status", id: c.id, status: "Archived" });
+                              toast(`${c.name} archived`);
+                            }}
+                          >
+                            Archive
+                          </MenuItem>
+                        </>
+                      )}
+                    </>
+                  )}
+                </Popover>
+              }
             />
           ))}
         </div>

@@ -149,7 +149,7 @@ function ClientFinder({ open, onClose }: { open: boolean; onClose: () => void })
               onClick={() => go(c.id)}
               className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-surface-hover focus-visible:bg-surface-hover"
             >
-              <Avatar initials={initials(c.name)} size="md" square />
+              <Avatar initials={initials(c.name)} size="md" />
               <span className="min-w-0 flex-1">
                 <span className="block text-base font-medium text-fg">{c.name}</span>
                 <span className="block truncate text-sm text-fg-secondary">

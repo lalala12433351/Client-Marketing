@@ -74,7 +74,7 @@ export function InboxView() {
                       c.id === selectedId ? "bg-surface-subdued" : "hover:bg-surface-hover",
                     )}
                   >
-                    <Avatar initials={initials(c.name)} size="md" square />
+                    <Avatar initials={initials(c.name)} size="md" />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className={cn("truncate text-base", unread ? "font-semibold text-fg" : "font-medium text-fg")}>{c.name}</span>

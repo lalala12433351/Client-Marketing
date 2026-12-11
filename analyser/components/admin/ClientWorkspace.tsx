@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, ArrowLeft, Eye, MessageSquare, MoreHorizontal, Pause, Play, Settings, Users } from "lucide-react";
+import { Archive, ArrowLeft, Eye, MessageSquare, MoreHorizontal, Power, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -158,7 +158,7 @@ function ClientHeader({ client, reasons }: { client: AdminClient; reasons: numbe
       <Tooltip content="All clients">
         <LinkButton href="/admin" variant="tertiary" iconOnly aria-label="All clients" icon={<ArrowLeft className="size-icon" />} />
       </Tooltip>
-      <Avatar initials={initials(client.name)} size="lg" square />
+      <Avatar initials={initials(client.name)} size="lg" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2">
           <h1 className="heading-page truncate">{client.name}</h1>
@@ -188,26 +188,26 @@ function ClientHeader({ client, reasons }: { client: AdminClient; reasons: numbe
               <MenuDivider />
               {client.status === "Active" ? (
                 <MenuItem
-                  icon={<Pause className="size-4" />}
+                  icon={<Power className="size-4" />}
                   description="Stops reporting and marks ads as paused"
                   onSelect={() => {
                     close();
                     dispatch({ type: "status", id: client.id, status: "Paused" });
-                    toast(`${client.name} paused`);
+                    toast(`${client.name} deactivated`);
                   }}
                 >
-                  Pause workspace
+                  Deactivate workspace
                 </MenuItem>
               ) : (
                 <MenuItem
-                  icon={<Play className="size-4" />}
+                  icon={<Power className="size-4" />}
                   onSelect={() => {
                     close();
                     dispatch({ type: "status", id: client.id, status: "Active" });
                     toast(`${client.name} is active again`);
                   }}
                 >
-                  {client.status === "Archived" ? "Restore workspace" : "Resume workspace"}
+                  {client.status === "Archived" ? "Restore workspace" : "Reactivate workspace"}
                 </MenuItem>
               )}
               {client.status !== "Archived" && (

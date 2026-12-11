@@ -90,7 +90,7 @@ function WorkspaceSwitcher({ value, onChange }: { value: Workspace; onChange: (w
           aria-label={`Workspace: ${value.name}. Switch workspace`}
           className="flex h-9 items-center gap-2.5 rounded-md pl-1.5 pr-2 text-base font-medium text-fg transition-colors hover:bg-topbar-input"
         >
-          <Avatar initials={value.initials} size="sm" square />
+          <Avatar initials={value.initials} size="sm" />
           <span className="hidden max-w-40 truncate sm:inline">{value.name}</span>
           <ChevronDown className="-ml-0.5 size-4 text-fg-secondary" />
         </button>
@@ -112,7 +112,7 @@ function WorkspaceSwitcher({ value, onChange }: { value: Workspace; onChange: (w
               key={w.id}
               selected={w.id === value.id}
               description={w.sources}
-              icon={<Avatar initials={w.initials} size="md" square />}
+              icon={<Avatar initials={w.initials} size="md" />}
               onSelect={() => {
                 onChange(w);
                 setQuery("");

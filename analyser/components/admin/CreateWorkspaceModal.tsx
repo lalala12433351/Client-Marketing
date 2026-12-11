@@ -2,7 +2,7 @@
 
 import { AtSign, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, DateInput, Input, PasswordInput, Select } from "@/components/ui/Field";
 import { FormSection, Modal } from "@/components/ui/Modal";
@@ -13,12 +13,24 @@ import type { ChannelId } from "@/lib/mock/client";
 import { ConnectionRow } from "./ConnectionRow";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DOMAIN = /^([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i;
 const SOURCES: ConnectionId[] = ["facebook", "leadforms", "instagram", "google", "linkedin", "analytics"];
 
 function strongPassword() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
   const bytes = crypto.getRandomValues(new Uint32Array(14));
   return Array.from(bytes, (b) => chars[b % chars.length]).join("");
+}
+
+/** "45,000" → 45000. NaN for anything that isn't a plain amount, so "1.5k" or "-500" fail instead of being mangled. */
+function parseAmount(value: string) {
+  const v = value.replace(/[,\s]/g, "");
+  return /^\d+(\.\d{1,2})?$/.test(v) ? Number(v) : NaN;
+}
+
+/** "https://www.mirai.in/" → "mirai.in" */
+function cleanSite(value: string) {
+  return value.trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
 }
 
 function slug(name: string) {
@@ -82,7 +94,7 @@ function initialForm(c?: AdminClient): Form {
   };
 }
 
-type Errors = Partial<Record<"name" | "email" | "loginId" | "password" | "amount" | "phone", string>>;
+type Errors = Partial<Record<"name" | "email" | "phone" | "site" | "createdAt" | "loginId" | "password" | "amount" | "firstDue", string>>;
 
 /**
  * Sets up a client workspace in one go: details, the client's login, ad accounts and billing.
@@ -95,6 +107,7 @@ export function CreateWorkspaceModal({ open, onClose, client }: { open: boolean;
   const editing = !!client;
   const [f, setF] = useState<Form>(() => initialForm(client));
   const [errors, setErrors] = useState<Errors>({});
+  const formRef = useRef<HTMLFormElement>(null);
   const [touchedLogin, setTouchedLogin] = useState(editing);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
@@ -112,25 +125,54 @@ export function CreateWorkspaceModal({ open, onClose, client }: { open: boolean;
 
   const validate = (): Errors => {
     const e: Errors = {};
-    if (!f.name.trim()) e.name = "Enter the workspace name";
-    else if (clients.some((c) => c.id !== client?.id && c.name.trim().toLowerCase() === f.name.trim().toLowerCase())) e.name = "A workspace with this name exists";
-    if (!f.email.trim()) e.email = "Enter the client’s email";
-    else if (!EMAIL.test(f.email.trim())) e.email = "Enter an email like name@company.com";
-    if (f.phone && !/^[+\d][\d\s-]{6,}$/.test(f.phone.trim())) e.phone = "Enter a phone number";
-    if (!f.loginId.trim()) e.loginId = "Enter a login ID";
-    else if (!EMAIL.test(f.loginId.trim())) e.loginId = "Use the client’s email as the login ID";
-    if (!editing && f.password.length < 8) e.password = "At least 8 characters";
-    const amount = Number(f.amount.replace(/[^\d]/g, ""));
-    if (!amount) e.amount = "Enter the monthly fee";
+    const others = clients.filter((c) => c.id !== client?.id);
+    const name = f.name.trim();
+    if (!name) e.name = "Enter the workspace name";
+    else if (others.some((c) => c.name.trim().toLowerCase() === name.toLowerCase())) e.name = "A workspace with this name exists";
+
+    const email = f.email.trim();
+    if (!email) e.email = "Enter the client’s email";
+    else if (!EMAIL.test(email)) e.email = "Enter an email like name@company.com";
+
+    const phone = f.phone.trim();
+    if (phone && !/^\+?\d{7,15}$/.test(phone.replace(/[\s()-]/g, ""))) e.phone = "Enter a phone number like +91 98765 43210";
+
+    if (f.site.trim() && !DOMAIN.test(cleanSite(f.site))) e.site = "Enter a website like mirai.in";
+    if (!f.createdAt) e.createdAt = "Pick a date";
+
+    const loginId = f.loginId.trim().toLowerCase();
+    if (!loginId) e.loginId = "Enter a login ID";
+    else if (!EMAIL.test(loginId)) e.loginId = "Use the client’s email as the login ID";
+    // @arcle.in addresses sign in to the internal view, not a client workspace.
+    else if (loginId.endsWith("@arcle.in")) e.loginId = "Arcle team emails can’t be client logins";
+    else if (others.some((c) => c.login.id.trim().toLowerCase() === loginId)) e.loginId = "Another workspace already uses this login";
+
+    if (!editing) {
+      if (!f.password.trim()) e.password = "Enter a password";
+      else if (f.password.length < 8) e.password = "At least 8 characters";
+      if (!f.firstDue) e.firstDue = "Pick a date";
+    }
+
+    const amount = parseAmount(f.amount);
+    if (!f.amount.trim()) e.amount = "Enter the amount payable";
+    else if (!(amount > 0)) e.amount = "Enter an amount like 45,000";
     return e;
   };
 
   const submit = () => {
     const e = validate();
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) {
+      // The first error may be sections below the fold; take the user to it.
+      requestAnimationFrame(() => {
+        const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+        first?.scrollIntoView({ block: "center", behavior: "smooth" });
+        first?.focus({ preventScroll: true });
+      });
+      return;
+    }
 
-    const amount = Number(f.amount.replace(/[^\d]/g, ""));
+    const amount = parseAmount(f.amount);
     const channels = f.connections
       .filter((c) => c.state === "connected" && connectionMeta[c.id].channel)
       .map((c) => connectionMeta[c.id].channel as ChannelId);
@@ -146,10 +188,10 @@ export function CreateWorkspaceModal({ open, onClose, client }: { open: boolean;
           name: f.name.trim(),
           industry: f.industry,
           manager: f.manager,
-          site: f.site.trim() || client.site,
+          site: cleanSite(f.site) || client.site,
           createdAt: f.createdAt,
           contact,
-          login: { ...client.login, id: f.loginId.trim() },
+          login: { ...client.login, id: f.loginId.trim().toLowerCase() },
           connections,
           billing: { amount, cycle: f.cycle },
         },
@@ -165,12 +207,12 @@ export function CreateWorkspaceModal({ open, onClose, client }: { open: boolean;
       id,
       name: f.name.trim(),
       industry: f.industry,
-      site: f.site.trim() || `${id}.in`,
+      site: cleanSite(f.site) || `${id}.in`,
       manager: f.manager,
       status: "Active",
       createdAt: f.createdAt,
       contact,
-      login: { id: f.loginId.trim(), invited: f.invite },
+      login: { id: f.loginId.trim().toLowerCase(), invited: f.invite },
       connections,
       billing: { amount, cycle: f.cycle },
       invoices: [{ id: `${id}-1`, period: "First invoice", amount, due: f.firstDue }],
@@ -206,6 +248,7 @@ export function CreateWorkspaceModal({ open, onClose, client }: { open: boolean;
       }
     >
       <form
+        ref={formRef}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -216,7 +259,7 @@ export function CreateWorkspaceModal({ open, onClose, client }: { open: boolean;
           <Input label="Workspace name" value={f.name} onChange={(e) => set("name", e.target.value)} error={errors.name} autoFocus placeholder="Mirai" />
           <Select label="Industry" value={f.industry} onChange={(e) => set("industry", e.target.value)} options={INDUSTRIES.map((i) => ({ value: i, label: i }))} />
           <Select label="Account manager" value={f.manager} onChange={(e) => set("manager", e.target.value)} options={MANAGERS.map((m) => ({ value: m, label: m }))} />
-          <DateInput label="Creation date" value={f.createdAt} onChange={(e) => set("createdAt", e.target.value)} />
+          <DateInput label="Creation date" value={f.createdAt} onChange={(e) => set("createdAt", e.target.value)} error={errors.createdAt} />
           <Input
             label="Client contact email"
             type="email"
@@ -229,7 +272,7 @@ export function CreateWorkspaceModal({ open, onClose, client }: { open: boolean;
             placeholder="priya@mirai.in"
           />
           <Input label="Phone" type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} error={errors.phone} placeholder="+91 98765 43210" />
-          <Input label="Website" value={f.site} onChange={(e) => set("site", e.target.value)} placeholder="miraiskin.in" wrapperClassName="sm:col-span-2" />
+          <Input label="Website" value={f.site} onChange={(e) => set("site", e.target.value)} error={errors.site} placeholder="miraiskin.in" wrapperClassName="sm:col-span-2" />
         </FormSection>
 
         <FormSection title="Client login" description="The client signs in to Arcle with these details.">
@@ -310,7 +353,7 @@ export function CreateWorkspaceModal({ open, onClose, client }: { open: boolean;
               { value: "Quarterly", label: "Quarterly" },
             ]}
           />
-          {!editing && <DateInput label="First due date" value={f.firstDue} onChange={(e) => set("firstDue", e.target.value)} />}
+          {!editing && <DateInput label="First due date" value={f.firstDue} onChange={(e) => set("firstDue", e.target.value)} error={errors.firstDue} />}
         </FormSection>
         <button type="submit" hidden />
       </form>

@@ -65,7 +65,7 @@ export function Tooltip({ content, children, className }: { content: ReactNode; 
             id={id}
             role="tooltip"
             style={{ top: 0, left: 0, visibility: "hidden" }}
-            className="pointer-events-none fixed z-[100] w-max max-w-64 animate-fade-in rounded-md bg-topbar px-2.5 py-1.5 text-sm font-normal text-white shadow-popover"
+            className="pointer-events-none fixed z-[100] w-max max-w-64 animate-fade-in rounded-md bg-tooltip px-2.5 py-1.5 text-sm font-normal text-white shadow-popover"
           >
             {content}
           </span>,

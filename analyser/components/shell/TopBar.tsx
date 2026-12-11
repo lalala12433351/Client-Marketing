@@ -31,58 +31,59 @@ export function TopBar({
   notificationCount = 0,
 }: TopBarProps) {
   return (
-    <header className="fixed inset-x-0 top-0 z-30 flex h-topbar items-center gap-3 bg-topbar px-3 sm:px-4">
+    <header className="fixed inset-x-0 top-0 z-30 flex h-topbar items-center gap-3 border-b border-topbar-border bg-topbar px-3 backdrop-blur-md sm:px-4">
       <button
         type="button"
         onClick={onMenuClick}
-        className="grid size-9 place-items-center rounded-md text-fg-inverse hover:bg-topbar-input md:hidden"
+        className="grid size-9 place-items-center rounded-md text-fg hover:bg-topbar-input md:hidden"
         aria-label="Open navigation"
       >
         <Menu className="size-5" />
       </button>
 
       <Link href="/" className="flex shrink-0 items-center rounded-md md:w-[calc(var(--spacing-sidebar)-1rem)]">
-        <Logo />
+        <Logo inverse={false} />
       </Link>
 
       <div className="flex flex-1 justify-center">
         <button
           type="button"
           onClick={onSearchClick}
-          className="group hidden h-9 w-full max-w-[40rem] items-center gap-2 rounded-md border border-white/10 bg-topbar-input px-3 text-left text-fg-inverse-secondary transition-colors hover:bg-topbar-input-hover sm:flex"
+          className="group hidden h-8 w-full max-w-[32rem] items-center gap-2 rounded-md border border-border bg-topbar-search px-2.5 text-left text-fg-secondary transition-colors hover:border-border-strong hover:text-fg sm:flex"
         >
           <Search className="size-4" />
           <span className="flex-1 text-base">{searchPlaceholder}</span>
-          <kbd className="font-sans text-xs text-fg-inverse-secondary">⌘ K</kbd>
+          <kbd className="font-sans text-xs text-fg-secondary">⌘ K</kbd>
         </button>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <button
           type="button"
           onClick={onSearchClick}
-          className="grid size-9 place-items-center rounded-md text-fg-inverse hover:bg-topbar-input sm:hidden"
+          className="grid size-9 place-items-center rounded-md text-fg hover:bg-topbar-input sm:hidden"
           aria-label="Search"
         >
           <Search className="size-5" />
         </button>
         <button
           type="button"
-          className="relative grid size-9 place-items-center rounded-md bg-topbar-input text-fg-inverse transition-colors hover:bg-topbar-input-hover"
+          className="relative grid size-9 place-items-center rounded-md text-fg transition-colors hover:bg-topbar-input"
           aria-label={notificationCount ? `Notifications, ${notificationCount} unread` : "Notifications"}
         >
           <Bell className="size-[18px]" />
           {notificationCount > 0 && (
-            <span className="tabular absolute -right-1 -top-1 min-w-4 rounded-md bg-critical px-1 text-center text-[11px] font-semibold leading-4 text-white">
+            <span className="tabular absolute right-1 top-1 min-w-4 rounded-full bg-critical px-1 text-center text-[10px] font-semibold leading-4 text-white ring-2 ring-sidebar">
               {notificationCount > 9 ? "9+" : notificationCount}
             </span>
           )}
         </button>
+        <span aria-hidden className="mx-1.5 h-5 w-px bg-border-strong" />
         {accountSlot ?? (
           <button
             type="button"
             className={cn(
-              "flex h-9 items-center gap-2 rounded-md bg-topbar-input pl-3 pr-1 text-base font-medium text-white transition-colors hover:bg-topbar-input-hover",
+              "flex h-9 items-center gap-2 rounded-md pl-3 pr-1 text-base font-medium text-fg transition-colors hover:bg-topbar-input",
             )}
           >
             <span className="hidden max-w-40 truncate sm:inline">{accountName}</span>

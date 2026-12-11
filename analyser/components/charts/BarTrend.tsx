@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from "recharts";
+import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from "recharts";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import { cn } from "@/lib/cn";
 
@@ -8,9 +8,11 @@ export type BarPoint = { label: string; value: number; previous?: number };
 
 const tick = { fill: "var(--color-fg-secondary)", fontSize: 12 };
 
+export type TrendType = "bar" | "line";
+
 /**
- * Daily values as rounded bars on a light grid (Recharts). Hover, or focus and arrow keys,
- * show the day's value and the same day in the previous period.
+ * Daily values on a light grid (Recharts), as rounded bars or as a line with the previous period
+ * dashed behind it. Hover, or focus and arrow keys, show the day's value and the same day in the previous period.
  */
 export function BarTrend({
   data,
@@ -18,6 +20,7 @@ export function BarTrend({
   formatAxis = formatValue,
   height = 220,
   color = "var(--color-chart-line)",
+  type = "bar",
   label,
   className,
 }: {
@@ -27,13 +30,15 @@ export function BarTrend({
   height?: number;
   /** Bar colour; any CSS colour. */
   color?: string;
+  /** Bars, or a line with the previous period as a dashed grey line. */
+  type?: TrendType;
   label: string;
   className?: string;
 }) {
   return (
     <figure className={cn("w-full", className)} aria-label={label} style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barCategoryGap="20%" title={label}>
+        <ComposedChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="20%" title={label}>
           <CartesianGrid vertical={false} stroke="var(--color-chart-grid)" />
           <XAxis
             dataKey="label"
@@ -54,12 +59,38 @@ export function BarTrend({
             allowDecimals={false}
           />
           <Tooltip
-            cursor={{ fill: "var(--color-chart-grid)" }}
+            cursor={type === "bar" ? { fill: "var(--color-chart-grid)" } : { stroke: "var(--color-border-strong)", strokeWidth: 1 }}
             content={(p: TooltipContentProps<ValueType, NameType>) => <TrendTooltip {...p} formatValue={formatValue} />}
             isAnimationActive={false}
           />
-          <Bar dataKey="value" fill={color} radius={[4, 4, 0, 0]} maxBarSize={20} animationDuration={400} />
-        </BarChart>
+          {type === "bar" ? (
+            <Bar dataKey="value" fill={color} radius={[4, 4, 0, 0]} maxBarSize={20} animationDuration={400} />
+          ) : (
+            <>
+              <Line
+                dataKey="previous"
+                type="monotone"
+                stroke="var(--color-chart-previous)"
+                strokeWidth={1.5}
+                strokeDasharray="4 4"
+                dot={false}
+                activeDot={false}
+                animationDuration={400}
+              />
+              <Area
+                dataKey="value"
+                type="monotone"
+                stroke={color}
+                strokeWidth={2}
+                fill={color}
+                fillOpacity={0.06}
+                dot={false}
+                activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--color-surface)", fill: color }}
+                animationDuration={400}
+              />
+            </>
+          )}
+        </ComposedChart>
       </ResponsiveContainer>
     </figure>
   );

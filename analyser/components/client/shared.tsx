@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { DateRangePicker, resolvePreset, type DateRange, type RangePreset } from "@/components/data/DateRangePicker";
 import { Badge, type Tone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { DATA_TODAY, type Status } from "@/lib/mock/client";
 
 /** Period picker used in every client page header. Defaults to the last 30 days. */
@@ -27,9 +28,9 @@ export function PeriodPicker() {
 
 export function DownloadReportButton() {
   return (
-    <Button icon={<Download className="size-4" />} onClick={() => window.print()}>
-      Download report
-    </Button>
+    <Tooltip content="Download report">
+      <Button variant="tertiary" iconOnly aria-label="Download report" icon={<Download className="size-[18px]" />} onClick={() => window.print()} />
+    </Tooltip>
   );
 }
 
@@ -45,9 +46,9 @@ export function ExportButton({ filename, rows }: { filename: string; rows: (stri
     URL.revokeObjectURL(url);
   };
   return (
-    <Button icon={<FileSpreadsheet className="size-4" />} onClick={onClick}>
-      Export to Excel
-    </Button>
+    <Tooltip content="Export to Excel">
+      <Button variant="tertiary" iconOnly aria-label="Export to Excel" icon={<FileSpreadsheet className="size-[18px]" />} onClick={onClick} />
+    </Tooltip>
   );
 }
 

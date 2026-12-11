@@ -16,7 +16,6 @@ const UNREAD = 1;
 
 const nav: NavSection[] = [
   {
-    title: "Dashboard",
     items: [
       { label: "Overview", href: "/", icon: Home },
       { label: "Performance marketing", href: "/performance", icon: Megaphone },
@@ -26,7 +25,6 @@ const nav: NavSection[] = [
     ],
   },
   {
-    title: "Support",
     items: [{ label: "Messages", href: "/messages", icon: MessageSquare, count: UNREAD }],
   },
 ];
@@ -87,11 +85,11 @@ function WorkspaceSwitcher({ value, onChange }: { value: Workspace; onChange: (w
           type="button"
           {...props}
           aria-label={`Workspace: ${value.name}. Switch workspace`}
-          className="flex h-9 items-center gap-2 rounded-md bg-topbar-input pl-1 pr-2 text-base font-medium text-white transition-colors hover:bg-topbar-input-hover"
+          className="flex h-9 items-center gap-2.5 rounded-md pl-1.5 pr-2 text-base font-medium text-fg transition-colors hover:bg-topbar-input"
         >
           <Avatar initials={value.initials} size="sm" square />
           <span className="hidden max-w-40 truncate sm:inline">{value.name}</span>
-          <ChevronDown className="size-4 text-fg-inverse-secondary" />
+          <ChevronDown className="-ml-0.5 size-4 text-fg-secondary" />
         </button>
       )}
     >

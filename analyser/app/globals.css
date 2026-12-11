@@ -10,7 +10,7 @@
  */
 @theme static {
   /* Typography */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --text-xs: 0.75rem;
@@ -34,9 +34,14 @@
   --color-sidebar: #ebebeb;
   --color-nav-hover: #e3e3e3;
   --color-nav-active: #ffffff;
-  --color-topbar: #1a1a1a;
-  --color-topbar-input: #303030;
-  --color-topbar-input-hover: #3a3a3a;
+  /* Top bar: the sidebar's grey, so the chrome reads as one frame; slightly translucent and blurred
+     over the page as it scrolls under. The search field is a white surface, like any other input. */
+  --color-topbar: rgb(235 235 235 / 0.88);
+  --color-topbar-border: rgb(0 0 0 / 0.06);
+  --color-topbar-input: rgb(0 0 0 / 0.05);
+  --color-topbar-input-hover: rgb(0 0 0 / 0.08);
+  --color-topbar-search: #ffffff;
+  --color-tooltip: #1a1a1a;
   --color-overlay: rgb(0 0 0 / 0.45);
 
   /* Text */
@@ -112,7 +117,7 @@
 
   /* Layout */
   --spacing-topbar: 3.5rem;
-  --spacing-sidebar: 15rem;
+  --spacing-sidebar: 17rem;
   --container-page: 70rem;
 
   /* Motion */

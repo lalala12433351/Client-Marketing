@@ -1,7 +1,6 @@
 // Sample data for the client view (Bloom Organics), matching the Figma prototype's numbers.
 // Deterministic so server and client renders agree. Replaced by the API once the backend lands.
 
-import type { AiInsight } from "@/components/data/AiSummary";
 
 export const DATA_TODAY = new Date(2026, 11, 7); // data runs 7 Nov – 6 Dec 2026
 const DAYS = 30;
@@ -65,31 +64,24 @@ export const overview = {
   ctrPrev: dailyRate(2.53, 17),
   deltas: { spend: 0.082, leads: 0.234, cpl: -0.124, ctrPts: 0.31 },
   ai: {
-    headline: "A strong month: 612 leads at ₹406 each, 23% more leads for 12% less per lead.",
-    generated: "Written Dec 7 from your Meta, Google Ads and website data",
-    insights: [
+    headline:
+      "December is shaping up to be a strong month: **612 leads** at **₹406 each**, that's **23% more leads** than November for **12% less** per lead.",
+    sections: [
       {
-        kind: "win",
-        title: "Instagram Reels drove the growth",
-        text: "Winter Reels brought 214 leads at ₹345 each, 14% cheaper than last month.",
-        metric: "+31% leads",
-        href: "/performance/instagram",
+        label: "What's working",
+        text: "**Instagram Reels** drove most of the growth. The winter Reels alone brought in **214 leads at ₹345 each**, 14% cheaper than November, so Neeraj moved another **₹40,000** into them on Dec 5.",
       },
       {
-        kind: "watch",
-        title: "Performance Max is still costly",
-        text: "Leads there cost about ₹744, nearly double your average. Neeraj is testing new product feeds.",
-        metric: "₹744 per lead",
-        href: "/performance/google-ads",
+        label: "Needs attention",
+        tone: "warning" as const,
+        text: "**Google Performance Max** leads still cost about **₹744**, nearly double your average. Neeraj is testing new product feeds to bring that down.",
       },
       {
-        kind: "next",
-        title: "Christmas gifting starts Dec 9",
-        text: "Then your review call with Neeraj on Thu, Dec 11 at 4:00 PM.",
-        metric: "In 2 days",
-        href: "/messages",
+        label: "Coming up",
+        text: "The **Christmas gifting campaign** goes live on **Dec 9**, and your review call with Neeraj is on **Thursday, Dec 11 at 4:00 PM**.",
       },
-    ] as AiInsight[],
+    ],
+    updated: "Updated 2 hours ago",
   },
   managerNote: {
     text: "Moved ₹40,000 into Meta Reels for December, where leads cost ₹320.",

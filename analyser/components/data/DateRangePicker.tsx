@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { MenuDivider, MenuItem, Popover } from "@/components/ui/Popover";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 export type DateRange = { from: string; to: string }; // ISO yyyy-mm-dd
 
@@ -72,6 +73,7 @@ export function DateRangePicker({
   onChange,
   showComparison = true,
   today,
+  iconOnly = false,
   className,
 }: {
   value: DateRange;
@@ -80,19 +82,27 @@ export function DateRangePicker({
   showComparison?: boolean;
   /** Reference day for presets; defaults to now. */
   today?: Date;
+  /** Plain calendar icon as the trigger; the range shows in a tooltip. */
+  iconOnly?: boolean;
   className?: string;
 }) {
+  const label = `${preset !== "custom" ? `${presetLabels[preset]} · ` : ""}${formatRange(value)}`;
   const [draft, setDraft] = useState<DateRange>(value);
 
   return (
     <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", className)}>
       <Popover
-        trigger={({ props }) => (
-          <Button {...props} icon={<Calendar className="size-4" />}>
-            {preset !== "custom" ? `${presetLabels[preset]} · ` : ""}
-            {formatRange(value)}
-          </Button>
-        )}
+        trigger={({ props }) =>
+          iconOnly ? (
+            <Tooltip content={label}>
+              <Button {...props} variant="tertiary" iconOnly aria-label={`Date range: ${label}`} icon={<Calendar className="size-[18px]" />} />
+            </Tooltip>
+          ) : (
+            <Button {...props} variant="tertiary" className="border border-fg" icon={<Calendar className="size-4" />}>
+              {label}
+            </Button>
+          )
+        }
       >
         {(close) => (
           <div className="w-64">

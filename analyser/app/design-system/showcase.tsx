@@ -82,13 +82,13 @@ export function Showcase() {
         />
 
         <AiSummary
-          headline="A strong month: leads up 12% while cost per lead fell."
-          generated="Written today from your Meta and Google Ads data"
-          insights={[
-            { kind: "win", title: "Reels brought the most leads", text: "Short videos on Instagram cost the least per lead.", metric: "+24% leads", href: "/design-system/ads" },
-            { kind: "watch", title: "Search costs are rising", text: "Cost per click on brand terms went up this week.", metric: "+9% CPC" },
-            { kind: "next", title: "New campaign on Monday", text: "Christmas gifting goes live with four new creatives.", metric: "In 3 days" },
+          headline="A strong month overall: **leads are up 12%** while the cost of each lead fell."
+          sections={[
+            { label: "What's working", text: "Short **Instagram Reels** brought in the most leads at the lowest cost." },
+            { label: "Needs attention", tone: "warning", text: "Cost per click on brand search terms **crept up this week**." },
+            { label: "Coming up", text: "The Christmas gifting campaign goes live on **Monday** with four new creatives." },
           ]}
+          updated="Updated just now"
         />
 
         <div className="grid gap-4 sm:grid-cols-3">

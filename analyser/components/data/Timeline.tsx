@@ -1,35 +1,25 @@
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/Badge";
 
 export type TimelineEntry = {
   id: string;
-  tag: string;
+  date: string;
   title: ReactNode;
   detail?: ReactNode;
-  date?: string;
 };
 
-/** Account-change log grouped by month: what the agency changed and why. */
-export function Timeline({ groups }: { groups: { label: string; entries: TimelineEntry[] }[] }) {
+/** Account-change log: a date gutter on the left, what changed and why on the right. */
+export function Timeline({ entries }: { entries: TimelineEntry[] }) {
   return (
-    <div className="flex flex-col gap-4">
-      {groups.map((g) => (
-        <section key={g.label}>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-fg-secondary">{g.label}</h4>
-          <ol className="flex flex-col divide-y divide-border">
-            {g.entries.map((e) => (
-              <li key={e.id} className="py-3 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge>{e.tag}</Badge>
-                  {e.date && <span className="text-sm text-fg-secondary">{e.date}</span>}
-                </div>
-                <p className="mt-1 text-base font-medium text-fg">{e.title}</p>
-                {e.detail && <p className="text-sm text-fg-secondary">{e.detail}</p>}
-              </li>
-            ))}
-          </ol>
-        </section>
+    <ol className="flex flex-col divide-y divide-border">
+      {entries.map((e) => (
+        <li key={e.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 py-3 first:pt-0 last:pb-0">
+          <span className="pt-px text-sm tabular-nums text-fg-secondary">{e.date}</span>
+          <div className="min-w-0">
+            <p className="text-base font-medium text-fg">{e.title}</p>
+            {e.detail && <p className="mt-0.5 text-sm text-fg-secondary">{e.detail}</p>}
+          </div>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }

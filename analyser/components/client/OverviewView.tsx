@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { BarTrend } from "@/components/charts/BarTrend";
+import { BarTrend, type TrendType } from "@/components/charts/BarTrend";
+import { ChartTypeSwitch } from "@/components/charts/ChartTypeSwitch";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { KpiCard } from "@/components/data/KpiCard";
 import { AiSummary } from "@/components/data/AiSummary";
 import { Timeline } from "@/components/data/Timeline";
 import { Page } from "@/components/shell/AppShell";
 import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { Card, CardHeader, CardSection } from "@/components/ui/Card";
 import { Delta } from "@/components/ui/Delta";
@@ -52,15 +52,8 @@ const metrics: Record<
 
 export function OverviewView() {
   const [metric, setMetric] = useState<Metric>("spend");
+  const [chartType, setChartType] = useState<TrendType>("line");
   const m = metrics[metric];
-
-  const months = [...new Set(accountChanges.map((c) => c.month))];
-  const groups = months.map((label) => ({
-    label,
-    entries: accountChanges
-      .filter((c) => c.month === label)
-      .map((c) => ({ id: c.id, tag: c.tag, title: c.title, detail: c.detail, date: c.date })),
-  }));
 
   return (
     <Page
@@ -73,7 +66,7 @@ export function OverviewView() {
         </>
       }
     >
-      <AiSummary headline={o.ai.headline} insights={o.ai.insights} generated={o.ai.generated} askHref="/messages" />
+      <AiSummary {...o.ai} askHref="/messages" />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
@@ -114,6 +107,7 @@ export function OverviewView() {
         <CardHeader
           title={m.title}
           description={m.summary}
+          action={<ChartTypeSwitch value={chartType} onChange={setChartType} />}
         />
         <CardSection>
           <BarTrend
@@ -123,11 +117,13 @@ export function OverviewView() {
             formatValue={m.format}
             formatAxis={m.axis}
             color={dataColor}
+            type={chartType}
           />
         </CardSection>
       </Card>
 
       <Card>
+        <CardHeader divider title="Recent changes" />
         <CardSection className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Avatar initials={contact.managerInitials} size="lg" />
           <p className="min-w-0 flex-1 text-base text-fg">
@@ -142,15 +138,11 @@ export function OverviewView() {
         <Card>
           <CardHeader
             divider
-            title={
-              <span className="flex items-center gap-2">
-                Account changes <Badge>{accountChanges.length} this month</Badge>
-              </span>
-            }
-            description={`Updated by ${contact.manager} · Dec 5`}
+            title="Account changes"
+            description={`${accountChanges.length} changes by ${contact.manager}, latest ${accountChanges[0].date}`}
           />
           <CardSection>
-            <Timeline groups={groups} />
+            <Timeline entries={accountChanges} />
           </CardSection>
         </Card>
 

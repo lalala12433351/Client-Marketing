@@ -2,7 +2,8 @@
 
 import { Clapperboard, GalleryHorizontal, Image as ImageIcon, LayoutGrid, Search, Smartphone, Tags, Video, type LucideIcon } from "lucide-react";
 import { useState } from "react";
-import { BarTrend } from "@/components/charts/BarTrend";
+import { BarTrend, type TrendType } from "@/components/charts/BarTrend";
+import { ChartTypeSwitch } from "@/components/charts/ChartTypeSwitch";
 import { ProgressBar } from "@/components/charts/Donut";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { KpiCard } from "@/components/data/KpiCard";
@@ -99,6 +100,7 @@ function ChannelKpis({ ch }: { ch: Channel }) {
 
 function TrendCard({ ch }: { ch: Channel }) {
   const [metric, setMetric] = useState<"results" | "spend" | "cost">("results");
+  const [chartType, setChartType] = useState<TrendType>("line");
   const cost = ratio(ch.daily.spend, ch.daily.results);
   const conf = {
     results: { values: ch.daily.results, fmt: formatNumber, axis: formatCompact },
@@ -110,18 +112,23 @@ function TrendCard({ ch }: { ch: Channel }) {
   return (
     <Card>
       <CardHeader
+        className="flex-wrap gap-y-2"
         title={title}
         action={
-          <SegmentedControl
-            label="Chart metric"
-            value={metric}
-            onChange={(v) => setMetric(v as typeof metric)}
-            items={[
-              { id: "results", label: ch.result.many },
-              { id: "spend", label: "Spend" },
-              { id: "cost", label: ch.costLabel },
-            ]}
-          />
+          <>
+            <SegmentedControl
+              label="Chart metric"
+              value={metric}
+              onChange={(v) => setMetric(v as typeof metric)}
+              items={[
+                { id: "results", label: ch.result.many },
+                { id: "spend", label: "Spend" },
+                { id: "cost", label: ch.costLabel },
+              ]}
+            />
+            <span aria-hidden className="h-5 w-px bg-border" />
+            <ChartTypeSwitch value={chartType} onChange={setChartType} />
+          </>
         }
       />
       <CardSection>
@@ -132,6 +139,7 @@ function TrendCard({ ch }: { ch: Channel }) {
           formatValue={conf.fmt}
           formatAxis={conf.axis}
           color={dataColor}
+          type={chartType}
         />
       </CardSection>
     </Card>

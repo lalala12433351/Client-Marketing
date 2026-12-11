@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { BarTrend } from "@/components/charts/BarTrend";
+import { BarTrend, type TrendType } from "@/components/charts/BarTrend";
+import { ChartTypeSwitch } from "@/components/charts/ChartTypeSwitch";
 import { ProgressBar, ProgressRing } from "@/components/charts/Donut";
 import { BreakdownCard } from "@/components/data/BreakdownCard";
 import { KpiCard } from "@/components/data/KpiCard";
@@ -19,6 +20,7 @@ import { PeriodPicker, Stat } from "./shared";
 
 export function WebsiteView() {
   const [range, setRange] = useState<"this" | "both">("both");
+  const [chartType, setChartType] = useState<TrendType>("line");
   const site = workspaces[0].site;
   const sourceTotal = w.sources.reduce((a, s) => a + s.value, 0);
   const formTotal = w.formBreakdown.reduce((a, f) => a + f.value, 0);
@@ -61,18 +63,23 @@ export function WebsiteView() {
 
       <Card>
         <CardHeader
+          className="flex-wrap gap-y-2"
           title="Visitors per day"
           description={`${formatNumber(w.visitors.reduce((a, b) => a + b, 0))} visitors this period`}
           action={
-            <SegmentedControl
-              label="Comparison"
-              value={range}
-              onChange={(v) => setRange(v as typeof range)}
-              items={[
-                { id: "both", label: "Compare to previous" },
-                { id: "this", label: "This period" },
-              ]}
-            />
+            <>
+              <SegmentedControl
+                label="Comparison"
+                value={range}
+                onChange={(v) => setRange(v as typeof range)}
+                items={[
+                  { id: "both", label: "Compare to previous" },
+                  { id: "this", label: "This period" },
+                ]}
+              />
+              <span aria-hidden className="h-5 w-px bg-border" />
+              <ChartTypeSwitch value={chartType} onChange={setChartType} />
+            </>
           }
         />
         <CardSection>
@@ -82,6 +89,7 @@ export function WebsiteView() {
             formatValue={formatNumber}
             formatAxis={formatCompact}
             color={dataColor}
+            type={chartType}
           />
         </CardSection>
       </Card>

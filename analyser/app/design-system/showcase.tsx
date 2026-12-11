@@ -82,11 +82,10 @@ export function Showcase() {
         />
 
         <AiSummary
-          headline="A strong month overall: **leads are up 12%** while the cost of each lead fell."
-          sections={[
-            { label: "What's working", text: "Short **Instagram Reels** brought in the most leads at the lowest cost." },
-            { label: "Needs attention", tone: "warning", text: "Cost per click on brand search terms **crept up this week**." },
-            { label: "Coming up", text: "The Christmas gifting campaign goes live on **Monday** with four new creatives." },
+          paragraphs={[
+            "A strong month overall: **leads are up 12%** while the cost of each lead fell.",
+            "Short **Instagram Reels** brought in the most leads at the lowest cost, while cost per click on brand search terms **crept up this week**.",
+            "The Christmas gifting campaign goes live on **Monday** with four new creatives.",
           ]}
           updated="Updated just now"
         />

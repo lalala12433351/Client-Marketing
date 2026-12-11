@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { BarTrend, type TrendType } from "@/components/charts/BarTrend";
 import { ChartTypeSwitch } from "@/components/charts/ChartTypeSwitch";
-import { Sparkline } from "@/components/charts/Sparkline";
 import { KpiCard } from "@/components/data/KpiCard";
 import { AiSummary } from "@/components/data/AiSummary";
 import { Timeline } from "@/components/data/Timeline";
@@ -183,7 +182,7 @@ function ReachColumn({
 }: {
   title: string;
   definition: string;
-  data: { views: number; viewsDelta: number; followers: number; followersDelta: number; net: number; trend: number[]; empty: boolean };
+  data: { views: number; viewsDelta: number; followers: number; followersDelta: number; net: number; empty: boolean };
 }) {
   return (
     <CardSection className="flex flex-col gap-4">
@@ -198,7 +197,6 @@ function ReachColumn({
           <div>
             <Stat label="Views" value={formatNumber(data.views)} />
             <Delta value={data.viewsDelta} label={formatDelta(data.viewsDelta)} caption="vs previous 30 days" />
-            <Sparkline values={data.trend} className="mt-2 h-12" fill />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>

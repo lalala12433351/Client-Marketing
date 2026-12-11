@@ -10,7 +10,7 @@ import { KpiCard } from "@/components/data/KpiCard";
 import { Page } from "@/components/shell/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardFooter, CardHeader, CardSection } from "@/components/ui/Card";
+import { Card, CardHeader, CardSection } from "@/components/ui/Card";
 import { MenuItem, Popover } from "@/components/ui/Popover";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { SegmentedControl, Tabs } from "@/components/ui/Tabs";
@@ -160,7 +160,6 @@ function BudgetCard({ ch }: { ch: Channel }) {
             {formatCurrency(ch.spend)} <span className="text-base font-medium text-fg-secondary">of {formatCurrency(ch.budget.total)}</span>
           </p>
           <ProgressBar className="mt-3 h-2.5" value={used} label="Budget used" />
-          <p className="mt-2 text-sm text-fg-secondary">{Math.round(used * 100)}% of this month’s budget used</p>
         </div>
         <div className="mt-auto grid grid-cols-3 gap-3 border-t border-border pt-4 lg:grid-cols-1 xl:grid-cols-3">
           <Stat label="Remaining" value={formatCurrency(remaining)} />
@@ -259,9 +258,6 @@ function LeadFormsCard({ ch }: { ch: Channel }) {
           })}
         </TBody>
       </Table>
-      <CardFooter>
-        {ch.results} leads from {forms.length} forms · New leads reach your team within 5 minutes
-      </CardFooter>
     </Card>
   );
 }
@@ -295,7 +291,6 @@ function SearchTermsCard({ ch }: { ch: Channel }) {
           ))}
         </TBody>
       </Table>
-      <CardFooter>Excluded terms no longer show your ads</CardFooter>
     </Card>
   );
 }
@@ -411,9 +406,6 @@ function AdsCard({ ch }: { ch: Channel }) {
           })}
         </TBody>
       </Table>
-      <CardFooter>
-        {ads.length} {ads.length === 1 ? "ad" : "ads"} · Synced from {ch.source} 2 hours ago · Tags set by the Arcle team
-      </CardFooter>
     </Card>
   );
 }

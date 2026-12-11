@@ -7,26 +7,16 @@ import { Card, CardFooter } from "@/components/ui/Card";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { cn } from "@/lib/cn";
 
-export type AiSummarySection = {
-  label: string;
-  text: string;
-  /** Colour the label only when the section is a status call-out. */
-  tone?: "warning";
-};
-
 /**
- * AI-written read of the period, laid out like an agent's answer:
- * a one-line verdict, then labelled findings, then when it was written.
+ * AI-written read of the period as plain paragraphs.
  * Wrap key figures in **double asterisks** to highlight them.
  */
 export function AiSummary({
-  headline,
-  sections = [],
+  paragraphs,
   updated,
   askHref,
 }: {
-  headline: string;
-  sections?: AiSummarySection[];
+  paragraphs: string[];
   /** e.g. "Updated 2 hours ago" */
   updated?: string;
   askHref?: string;
@@ -37,14 +27,14 @@ export function AiSummary({
 
   // Each block starts where the previous one ended, so the answer "writes itself" top to bottom.
   const starts: number[] = [];
-  let n = wordCount(headline);
-  for (const s of sections) {
+  let n = 0;
+  for (const p of paragraphs) {
     starts.push(n);
-    n += wordCount(s.label) + wordCount(s.text);
+    n += wordCount(p);
   }
 
   const copy = async () => {
-    const plain = [headline, ...sections.map((s) => `${s.label}: ${s.text}`)].join("\n\n").replace(/\*\*/g, "");
+    const plain = paragraphs.join("\n\n").replace(/\*\*/g, "");
     await navigator.clipboard.writeText(plain);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
@@ -65,29 +55,13 @@ export function AiSummary({
       </div>
 
       <div key={run} className="px-4 pt-3 pb-5 sm:px-5">
-        <p className="max-w-3xl text-lg leading-relaxed font-medium text-fg text-pretty">
-          <Streamed text={headline} start={0} />
-        </p>
-
-        {sections.length > 0 && (
-          <dl className="mt-4 max-w-3xl divide-y divide-border border-t border-border">
-            {sections.map((s, i) => (
-              <div key={s.label} className="grid gap-1 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
-                <dt
-                  className={cn(
-                    "text-sm font-semibold",
-                    s.tone === "warning" ? "text-warning" : "text-fg-secondary",
-                  )}
-                >
-                  <Streamed text={s.label} start={starts[i]} />
-                </dt>
-                <dd className="text-base leading-relaxed text-fg-secondary text-pretty">
-                  <Streamed text={s.text} start={starts[i] + wordCount(s.label)} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <div className="max-w-3xl space-y-3 text-base leading-relaxed text-fg-secondary text-pretty">
+          {paragraphs.map((p, i) => (
+            <p key={i}>
+              <Streamed text={p} start={starts[i]} />
+            </p>
+          ))}
+        </div>
       </div>
 
       <CardFooter className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">

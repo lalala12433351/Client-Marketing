@@ -64,22 +64,11 @@ export const overview = {
   ctrPrev: dailyRate(2.53, 17),
   deltas: { spend: 0.082, leads: 0.234, cpl: -0.124, ctrPts: 0.31 },
   ai: {
-    headline:
+    paragraphs: [
       "December is shaping up to be a strong month: **612 leads** at **₹406 each**, that's **23% more leads** than November for **12% less** per lead.",
-    sections: [
-      {
-        label: "What's working",
-        text: "**Instagram Reels** drove most of the growth. The winter Reels alone brought in **214 leads at ₹345 each**, 14% cheaper than November, so Neeraj moved another **₹40,000** into them on Dec 5.",
-      },
-      {
-        label: "Needs attention",
-        tone: "warning" as const,
-        text: "**Google Performance Max** leads still cost about **₹744**, nearly double your average. Neeraj is testing new product feeds to bring that down.",
-      },
-      {
-        label: "Coming up",
-        text: "The **Christmas gifting campaign** goes live on **Dec 9**, and your review call with Neeraj is on **Thursday, Dec 11 at 4:00 PM**.",
-      },
+      "**Instagram Reels** drove most of the growth. The winter Reels alone brought in **214 leads at ₹345 each**, 14% cheaper than November, so Neeraj moved another **₹40,000** into them on Dec 5.",
+      "**Google Performance Max** leads still cost about **₹744**, nearly double your average. Neeraj is testing new product feeds to bring that down.",
+      "The **Christmas gifting campaign** goes live on **Dec 9**, and your review call with Neeraj is on **Thursday, Dec 11 at 4:00 PM**.",
     ],
     updated: "Updated 2 hours ago",
   },

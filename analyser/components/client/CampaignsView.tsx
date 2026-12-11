@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { Page } from "@/components/shell/AppShell";
-import { Card, CardFooter } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { SearchInput } from "@/components/ui/Field";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { SegmentedControl } from "@/components/ui/Tabs";
@@ -23,8 +23,6 @@ export function CampaignsView() {
   const q = query.trim().toLowerCase();
   const rows = all.filter((c) => (status === "all" || c.status === status) && (!q || `${c.name} ${c.channel} ${c.type}`.toLowerCase().includes(q)));
   const count = (s: Status) => all.filter((c) => c.status === s).length;
-  const spend = rows.reduce((a, c) => a + c.spend, 0);
-  const results = rows.reduce((a, c) => a + c.results, 0);
 
   return (
     <Page
@@ -100,9 +98,6 @@ export function CampaignsView() {
             )}
           </TBody>
         </Table>
-        <CardFooter>
-          {rows.length} campaigns · {formatCurrency(spend)} spent · {formatNumber(results)} results · Synced 2 hours ago
-        </CardFooter>
       </Card>
     </Page>
   );

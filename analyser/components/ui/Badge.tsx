@@ -5,11 +5,11 @@ import { cn } from "@/lib/cn";
 export type Tone = "neutral" | "success" | "warning" | "critical" | "info";
 
 const tones: Record<Tone, string> = {
-  neutral: "bg-neutral-bg text-fg",
-  success: "bg-success-bg text-success",
-  warning: "bg-warning-bg text-warning",
-  critical: "bg-critical-bg text-critical",
-  info: "bg-info-bg text-info",
+  neutral: "text-fg-secondary",
+  success: "text-success",
+  warning: "text-warning",
+  critical: "text-critical",
+  info: "text-info",
 };
 
 export function Badge({
@@ -25,7 +25,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={cn("inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-md px-2 text-sm font-medium", tones[tone], className)}
+      className={cn("inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium", tones[tone], className)}
     >
       {icon}
       {children}

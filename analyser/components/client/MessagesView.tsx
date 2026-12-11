@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { Conversation } from "@/components/data/Conversation";
 import { Page } from "@/components/shell/AppShell";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { Divider } from "@/components/ui/Divider";
 import { Banner } from "@/components/ui/Feedback";
 import { Select } from "@/components/ui/Field";
-import { FileLink, List, ListItem } from "@/components/ui/List";
+import { List, ListItem } from "@/components/ui/List";
 import { channels, thread, type ChannelId, type Message } from "@/lib/mock/client";
 
 const TEAM = "Arcle Team";
 
-const campaigns = (Object.keys(channels) as ChannelId[]).flatMap((id) => channels[id].campaigns.map((c) => c.name));
+const campaigns = (Object.keys(channels) as ChannelId[]).flatMap((id) => channels[id]!.campaigns.map((c) => c.name));
 
 type Template = {
   id: string;
@@ -57,79 +57,13 @@ const TEMPLATES: Template[] = [
     id: "leads",
     title: "Flag poor-quality leads",
     description: "Leads aren’t answering or aren’t the right fit.",
-    field: { label: "Channel", options: (Object.keys(channels) as ChannelId[]).map((id) => channels[id].name) },
+    field: { label: "Channel", options: (Object.keys(channels) as ChannelId[]).map((id) => channels[id]!.name) },
     message: (v) => `Leads from ${v} aren’t converting well. Can you take a look?`,
   },
 ];
 
 function nowLabel() {
   return new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).toUpperCase();
-}
-
-/** Minutes since midnight from "10:40 AM"; null if it can't be read. */
-function minutes(time: string) {
-  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(time.trim());
-  if (!m) return null;
-  const h = (Number(m[1]) % 12) + (m[3].toUpperCase() === "PM" ? 12 : 0);
-  return h * 60 + Number(m[2]);
-}
-
-type Group = { day: string; from: Message["from"]; time: string; items: Message[] };
-
-/** Consecutive messages from one sender, on one day, within 10 minutes of each other, share a header. */
-function group(messages: Message[]): Group[] {
-  const groups: Group[] = [];
-  for (const m of messages) {
-    const day = m.day ?? "Today";
-    const last = groups.at(-1);
-    const prev = last?.items.at(-1);
-    const a = prev && minutes(prev.time);
-    const b = minutes(m.time);
-    const close = a != null && b != null && b - a <= 10;
-    if (last && last.day === day && last.from === m.from && close) last.items.push(m);
-    else groups.push({ day, from: m.from, time: m.time, items: [m] });
-  }
-  return groups;
-}
-
-/** Oldest at the top, newest at the bottom, scrolled to the latest message. */
-function Conversation({ messages }: { messages: Message[] }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (box.current) box.current.scrollTop = box.current.scrollHeight;
-  }, [messages.length]);
-
-  const groups = group(messages);
-  const lastMine = [...messages].reverse().find((m) => m.from === "me");
-
-  return (
-    <div ref={box} className="max-h-[36rem] overflow-y-auto px-4 py-4 sm:px-5">
-      <ol className="flex flex-col gap-5">
-        {groups.map((g, i) => (
-          <li key={g.items[0].id} className="flex flex-col gap-5">
-            {g.day !== groups[i - 1]?.day && (
-              <Divider label={g.day} />
-            )}
-            <div>
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-sm font-semibold text-fg">{g.from === "me" ? "You" : TEAM}</span>
-                <span className="caption tabular shrink-0">{g.time}</span>
-              </div>
-              <div className="mt-1 flex flex-col gap-2">
-                {g.items.map((m) => (
-                  <div key={m.id}>
-                    {m.text && <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-fg">{m.text}</p>}
-                    {m.attachment && <FileLink name={m.attachment.name} meta={m.attachment.meta} />}
-                    {m === lastMine && m.status && <p className="caption mt-1">{m.status}</p>}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
 }
 
 /** Client → account team requests, picked from fixed templates. Sending is local until the messages API exists. */
@@ -203,7 +137,7 @@ export function MessagesView() {
 
         <Card>
           <CardHeader title="Conversation" description={TEAM} divider />
-          <Conversation messages={messages} />
+          <Conversation messages={messages} names={{ me: "You", them: TEAM }} />
         </Card>
       </div>
     </Page>

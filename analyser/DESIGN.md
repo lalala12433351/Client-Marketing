@@ -10,8 +10,9 @@ written version: principles, where things live, and the rules for changing them.
 | Token catalogue for the reference page (names and intent only) | `app/design-system/tokens.ts` |
 | Primitives | `components/ui/*` |
 | Charts | `components/charts/*` |
-| Data components (KPI, breakdown, summary, timeline, date range) | `components/data/*` |
+| Data components (KPI, breakdown, summary, timeline, date range, conversation, client and change cards) | `components/data/*` |
 | App shell (top bar, sidebar, `Page`, `SectionTitle`) | `components/shell/*` |
+| Team-only screens (client list, workspace, billing, inbox) and their editors | `components/admin/*`, routes under `app/admin` |
 | Class merging (knows the custom font sizes) | `lib/cn.ts` |
 | Number formatting | `lib/format.ts` |
 
@@ -69,7 +70,7 @@ Scale: `text-2xs` (10px, avatar initials, count pips) · `xs` · `sm` · `base` 
 - **Radius:** `xs` (checkbox) · `sm` · `md` (buttons, inputs) · `lg` (cards) · `xl` (modals).
 - **Shadows:** `card`, `button`, `button-secondary`, `button-primary`, `nav-active`, `popover`, `modal`. Only floating
   things cast a real shadow; the rest is a 1px edge.
-- **Motion:** `animate-pop-in` (popovers, tooltips), `animate-fade-in` (backdrops), `animate-slide-in` (drawers).
+- **Motion:** `animate-pop-in` (popovers, tooltips), `animate-fade-in` (backdrops), `animate-slide-in` (mobile nav drawer), `animate-slide-in-right` (`Drawer`).
   Ease-out, 100–200ms, disabled under `prefers-reduced-motion`.
 
 ## Components
@@ -78,15 +79,24 @@ Scale: `text-2xs` (10px, avatar initials, count pips) · `xs` · `sm` · `base` 
 | --- | --- |
 | Action | `Button` (primary · secondary · tertiary · critical · plain), `LinkButton`, `TextLink` |
 | Status / change | `Badge`, `CountBadge`, `Delta` (`goodWhen`: up · down · neutral) |
-| Form | `Input`, `SearchInput`, `Select`, `Checkbox`, `Switch`, `FormSection` |
+| Form | `Input`, `SearchInput`, `PasswordInput`, `DateInput`, `Textarea`, `Select`, `Checkbox`, `Switch`, `FormSection` |
 | Switch views | `Tabs`, `SegmentedControl`, `ChartTypeSwitch` |
 | Container | `Card`, `CardHeader`, `CardSection`, `CardFooter` |
 | Rows | `List`, `ListItem` (selectable, expands), `FileLink`, `Table` + `CellStack` |
 | Small pieces | `Divider` (horizontal, vertical, labelled), `Stat`, `Avatar` |
-| Feedback | `Banner`, `EmptyState`, `Skeleton` |
-| Overlays | `Tooltip`, `Term`, `Popover` + `MenuItem`, `Modal` |
-| Data | `KpiCard`, `StatCard`, `BreakdownCard`, `BarTrend`, `Sparkline`, `ProgressBar`, `ProgressRing`, `AiSummary`, `Timeline`, `DateRangePicker` |
-| Page | `AppShell`, `Page`, `SectionTitle` |
+| Feedback | `Banner`, `EmptyState`, `Skeleton`, `Toast` (`ToastProvider` + `useToast`, confirmations only) |
+| Overlays | `Tooltip`, `Term`, `Popover` + `MenuItem`, `Modal`, `Drawer` (a record to read beside the page) |
+| Data | `KpiCard`, `StatCard`, `BreakdownCard`, `BarTrend`, `Sparkline`, `ProgressBar`, `ProgressRing`, `AiSummary`, `Timeline`, `DateRangePicker`, `Conversation` |
+| Page | `AppShell` (`homeHref` for the team view), `Page` (`description` under the title), `SectionTitle` |
+| Team view | `ClientCard`, `ChangeCard`, `ConnectionRow`, `TagEditor`, `BudgetEditor` |
+
+### Team view
+
+The Arcle team uses the same dashboard views as clients, for any client. Views read their numbers from
+`ClientDataProvider` (`lib/data/context.tsx`); `AdminActionsProvider` switches on the team-only controls inside them
+(Send update, account changes, tag and budget editors). In the client app it is absent, so those controls never render;
+`ReadOnly` turns them off again for "View as client". Add a team-only control the same way: read `useAdminActions()`
+and render nothing when it is `null`.
 
 ## Changing the system
 

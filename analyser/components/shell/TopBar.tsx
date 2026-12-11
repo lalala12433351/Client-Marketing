@@ -9,6 +9,7 @@ import { Logo } from "./Logo";
 
 type TopBarProps = {
   onMenuClick?: () => void;
+  homeHref?: string;
   searchPlaceholder?: string;
   onSearchClick?: () => void;
   /** Workspace or account name shown on the right. */
@@ -22,6 +23,7 @@ type TopBarProps = {
 
 export function TopBar({
   onMenuClick,
+  homeHref = "/",
   searchPlaceholder = "Search",
   onSearchClick,
   accountName,
@@ -41,7 +43,7 @@ export function TopBar({
         <Menu className="size-5" />
       </button>
 
-      <Link href="/" className="flex shrink-0 items-center rounded-md md:w-[calc(var(--spacing-sidebar)-1rem)]">
+      <Link href={homeHref} className="flex shrink-0 items-center rounded-md md:w-[calc(var(--spacing-sidebar)-1rem)]">
         <Logo inverse={false} />
       </Link>
 

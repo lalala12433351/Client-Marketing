@@ -7,6 +7,8 @@ import { TopBar } from "./TopBar";
 
 type AppShellProps = {
   nav: NavSection[];
+  /** Where the logo links to. */
+  homeHref?: string;
   navFooter?: NavLink[];
   accountName: string;
   accountInitials: string;
@@ -35,11 +37,14 @@ export function AppShell({ nav, navFooter, children, ...top }: AppShellProps) {
 /** Centred content column with the page title row. */
 export function Page({
   title,
+  description,
   actions,
   children,
   narrow,
 }: {
   title: ReactNode;
+  /** One line under the title: "5 clients · 3 active", the site address. */
+  description?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   narrow?: boolean;
@@ -49,6 +54,7 @@ export function Page({
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="heading-page">{title}</h1>
+          {description && <p className="caption mt-0.5">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

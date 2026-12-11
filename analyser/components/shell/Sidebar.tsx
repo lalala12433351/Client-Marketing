@@ -98,7 +98,9 @@ function isActive(pathname: string, href: string) {
 }
 
 function NavItem({ item, pathname }: { item: NavLink; pathname: string }) {
-  const active = isActive(pathname, item.href);
+  const active = item.match
+    ? pathname === item.href || item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`))
+    : isActive(pathname, item.href);
   const childActive = item.children?.some((c) => isActive(pathname, c.href));
   const expanded = active || childActive;
   const Icon = item.icon;

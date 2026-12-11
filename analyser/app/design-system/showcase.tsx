@@ -6,8 +6,12 @@ import { BarTrend, type TrendType } from "@/components/charts/BarTrend";
 import { ChartTypeSwitch } from "@/components/charts/ChartTypeSwitch";
 import { ProgressBar, ProgressRing } from "@/components/charts/Donut";
 import { Sparkline } from "@/components/charts/Sparkline";
+import { ConnectionRow } from "@/components/admin/ConnectionRow";
 import { AiSummary } from "@/components/data/AiSummary";
 import { BreakdownCard } from "@/components/data/BreakdownCard";
+import { ChangeCard } from "@/components/data/ChangeCard";
+import { ClientCard } from "@/components/data/ClientCard";
+import { Conversation } from "@/components/data/Conversation";
 import { DateRangePicker, resolvePreset, type DateRange, type RangePreset } from "@/components/data/DateRangePicker";
 import { KpiCard } from "@/components/data/KpiCard";
 import { StatCard } from "@/components/data/StatCard";
@@ -19,16 +23,20 @@ import { Button, TextLink } from "@/components/ui/Button";
 import { Card, CardFooter, CardHeader, CardSection } from "@/components/ui/Card";
 import { Delta } from "@/components/ui/Delta";
 import { Divider } from "@/components/ui/Divider";
+import { Drawer } from "@/components/ui/Drawer";
 import { Banner, EmptyState, Skeleton } from "@/components/ui/Feedback";
-import { Checkbox, Input, SearchInput, Select, Switch } from "@/components/ui/Field";
+import { Checkbox, DateInput, Input, PasswordInput, SearchInput, Select, Switch, Textarea } from "@/components/ui/Field";
 import { FileLink, List, ListItem } from "@/components/ui/List";
 import { FormSection, Modal } from "@/components/ui/Modal";
 import { MenuDivider, MenuItem, MenuLabel, Popover } from "@/components/ui/Popover";
 import { Stat } from "@/components/ui/Stat";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { SegmentedControl, Tabs } from "@/components/ui/Tabs";
+import { ToastProvider, useToast } from "@/components/ui/Toast";
 import { Term, Tooltip } from "@/components/ui/Tooltip";
 import { dataColor } from "@/lib/colors";
+import type { Connection } from "@/lib/mock/admin";
+import type { Message } from "@/lib/mock/client";
 import { formatCompact, formatCurrency, formatCurrencyCompact, formatDelta, formatNumber } from "@/lib/format";
 import { colorGroups, layoutTokens, motion, radii, shadows, spacing, typeRoles, typeScale } from "./tokens";
 
@@ -59,6 +67,24 @@ const campaigns = [
   { name: "Whitening offer", channel: "Instagram", status: "Learning", tone: "warning", spend: 22400, leads: 19 },
   { name: "Brand search", channel: "Google Ads", status: "Paused", tone: "neutral", spend: 9800, leads: 8 },
 ] as const;
+
+const sampleThread: Message[] = [
+  { id: "1", from: "them", text: "Hi Rohan, the site-visit form now asks for budget range.", time: "11:02 AM", day: "Yesterday" },
+  { id: "2", from: "me", text: "Thanks! Can you send the report for last 30 days?", time: "9:14 AM" },
+  { id: "3", from: "them", text: "Here it is.", time: "9:40 AM", attachment: { name: "Report, Nov 2026.pdf", meta: "PDF · 1.2 MB" } },
+];
+
+const sampleConnections: Connection[] = [
+  { id: "facebook", detail: "Mirai Skincare", state: "connected", lastSync: "2 hours ago" },
+  { id: "google", detail: "482-114-0921", state: "reauth", lastSync: "3 days ago" },
+  { id: "linkedin", state: "none" },
+];
+
+/** Toasts need their provider; the app mounts it once in the admin shell. */
+function ToastDemo() {
+  const toast = useToast();
+  return <Button onClick={() => toast("Update sent to Mirai. Priya gets an email.")}>Show toast</Button>;
+}
 
 /* ---------------------------------------------------------------- page structure */
 
@@ -96,9 +122,16 @@ const toc: { group: string; items: { id: string; label: string }[] }[] = [
       { id: "charts", label: "Charts" },
       { id: "progress", label: "Progress" },
       { id: "summaries", label: "Summaries and logs" },
+      { id: "messages", label: "Messages" },
     ],
   },
-  { group: "Patterns", items: [{ id: "layout", label: "Page layout" }] },
+  {
+    group: "Patterns",
+    items: [
+      { id: "layout", label: "Page layout" },
+      { id: "team", label: "Team view" },
+    ],
+  },
 ];
 
 function Section({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
@@ -161,6 +194,8 @@ export function Showcase() {
   const [notify, setNotify] = useState(true);
   const [picked, setPicked] = useState<string | null>("report");
   const [modal, setModal] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [connections, setConnections] = useState(sampleConnections);
   const [replay, setReplay] = useState(0);
 
   const isSpend = metric === "spend";
@@ -528,6 +563,16 @@ export function Showcase() {
                 <Switch checked={notify} onChange={setNotify} label="Notify me about new leads" />
               </div>
             </Specimen>
+            <Specimen
+              title="Dates, passwords and long text"
+              use="DateInput opens the native picker anywhere on the field. PasswordInput has a show/hide toggle. Textarea for notes and replies."
+              from='import { DateInput, PasswordInput, Textarea } from "@/components/ui/Field"'
+              bodyClassName="grid gap-4 sm:grid-cols-2"
+            >
+              <DateInput label="First due date" defaultValue="2026-12-15" />
+              <PasswordInput label="Password" defaultValue="k7Rq-2mWx-Pf9n" help="At least 8 characters" />
+              <Textarea label="Note from you" placeholder="What you changed this month and why" wrapperClassName="sm:col-span-2" />
+            </Specimen>
           </Section>
 
           <Section id="navigation" title="Tabs and toggles" description="Tabs switch views; segmented controls filter or switch what one card shows.">
@@ -656,6 +701,11 @@ export function Showcase() {
               <Specimen title="Empty state" use="Say what’s missing and the one thing to do about it." from='import { EmptyState } from "@/components/ui/Feedback"' bodyClassName="block">
                 <EmptyState icon={Inbox} title="No leads yet" description="Leads from forms, calls and WhatsApp show up here." action={<Button>Connect a form</Button>} />
               </Specimen>
+              <Specimen title="Toast" use="A short confirmation after an action. Bottom centre, gone after 4 seconds. Never for errors the user must act on." from='import { ToastProvider, useToast } from "@/components/ui/Toast"'>
+                <ToastProvider>
+                  <ToastDemo />
+                </ToastProvider>
+              </Specimen>
               <Specimen title="Skeleton" use="Match the shape of what’s loading." from='import { Skeleton } from "@/components/ui/Feedback"' bodyClassName="flex flex-col gap-3">
                 <Skeleton className="h-5 w-32" />
                 <Skeleton className="h-8 w-48" />
@@ -730,6 +780,36 @@ export function Showcase() {
                   <Input label="Email" type="email" />
                 </FormSection>
               </Modal>
+            </Specimen>
+            <Specimen title="Drawer" use="Slides in from the right for a record to read beside the page: payment history, a log. Same dialog behaviour as Modal." from='import { Drawer } from "@/components/ui/Drawer"'>
+              <Button onClick={() => setDrawer(true)}>Open drawer</Button>
+              <Drawer open={drawer} onClose={() => setDrawer(false)} title="Payment history" description="Mirai · ₹45,000 monthly">
+                <Table>
+                  <THead>
+                    <TR>
+                      <TH>Period</TH>
+                      <TH numeric>Amount</TH>
+                      <TH>Status</TH>
+                    </TR>
+                  </THead>
+                  <TBody>
+                    <TR>
+                      <TD>December 2026</TD>
+                      <TD numeric>{formatCurrency(45000)}</TD>
+                      <TD>
+                        <Badge tone="warning">Due</Badge>
+                      </TD>
+                    </TR>
+                    <TR>
+                      <TD>November 2026</TD>
+                      <TD numeric>{formatCurrency(45000)}</TD>
+                      <TD>
+                        <Badge tone="success">Paid</Badge>
+                      </TD>
+                    </TR>
+                  </TBody>
+                </Table>
+              </Drawer>
             </Specimen>
           </Section>
 
@@ -862,6 +942,15 @@ export function Showcase() {
             </Card>
           </Section>
 
+          <Section id="messages" title="Messages" description="One thread between a client and the Arcle team. The same component on both sides; only the names swap.">
+            <Card>
+              <CardSection>
+                <Conversation messages={sampleThread} names={{ me: "Rohan", them: "Arcle Team" }} className="max-h-96" />
+              </CardSection>
+              <CardFooter className="font-mono text-xs">{'import { Conversation } from "@/components/data/Conversation"'}</CardFooter>
+            </Card>
+          </Section>
+
           {/* ============================================================ PATTERNS */}
 
           <Section id="layout" title="Page layout" description="AppShell (top bar, sidebar, canvas) wraps every signed-in page; Page sets the title row and the 16px rhythm between cards.">
@@ -881,6 +970,60 @@ export function Showcase() {
 </Page>`}</pre>
               </CardSection>
               <CardFooter className="font-mono text-xs">{'import { AppShell, Page, SectionTitle } from "@/components/shell/AppShell"'}</CardFooter>
+            </Card>
+          </Section>
+
+          <Section id="team" title="Team view" description="What only the Arcle team sees: every client at a glance, the changes they log for clients, and the accounts each workspace reads from.">
+            <div className="grid gap-4 md:grid-cols-2">
+              <ClientCard
+                name="Design Arc Interiors"
+                initials="DA"
+                meta="Interior design · Aditi"
+                status={{ label: "Needs attention", tone: "critical" }}
+                stats={[
+                  { label: "Ad spend", value: formatCurrency(95900) },
+                  { label: "Leads", value: formatNumber(237), delta: { value: -0.186, label: formatDelta(-0.186) } },
+                  { label: "CPL", value: formatCurrency(405) },
+                ]}
+                reasons={[
+                  { id: "leads", text: "Leads down 18.6% vs last month" },
+                  { id: "google", text: "Google Ads account needs reconnecting" },
+                ]}
+                updated="Updated 3h ago"
+                href="#team"
+                messagesHref="#team"
+                unread={1}
+              />
+              <ClientCard
+                name="Mirai"
+                initials="M"
+                meta="Skincare D2C · Neeraj"
+                status={{ label: "Active", tone: "success" }}
+                stats={[
+                  { label: "Ad spend", value: formatCurrency(248500) },
+                  { label: "Leads", value: formatNumber(612), delta: { value: 0.234, label: formatDelta(0.234) } },
+                  { label: "CPL", value: formatCurrency(406) },
+                ]}
+                updated="Updated 2h ago"
+                href="#team"
+                messagesHref="#team"
+              />
+            </div>
+            <Specimen title="Account change" use="A dated change the team made, tagged by type. Edit and delete sit in its menu." from='import { ChangeCard } from "@/components/data/ChangeCard"' bodyClassName="grid gap-3 sm:grid-cols-3">
+              <ChangeCard change={{ id: "1", date: "Dec 5", tag: "Budget", title: "Moved ₹40,000 from Google Display to Meta Reels", detail: "Display leads cost ₹900 each vs ₹320 on Reels" }} onEdit={() => {}} onDelete={() => {}} />
+              <ChangeCard change={{ id: "2", date: "Dec 1", tag: "Creative", title: "Launched 4 new winter UGC Reels", detail: "Tested new hooks around dry-skin problems" }} onEdit={() => {}} onDelete={() => {}} />
+              <ChangeCard change={{ id: "3", date: "Nov 24", tag: "Keywords", title: "Added 38 negative keywords to Search", detail: "Stopped paying for “DIY” searches" }} />
+            </Specimen>
+            <Card>
+              <CardHeader title="Connected accounts" description="ConnectionRow: what is linked, its health, and the one action that fixes or changes it." divider />
+              <CardSection>
+                <ul className="flex flex-col gap-2">
+                  {connections.map((c) => (
+                    <ConnectionRow key={c.id} connection={c} onChange={(next) => setConnections((all) => all.map((x) => (x.id === next.id ? next : x)))} />
+                  ))}
+                </ul>
+              </CardSection>
+              <CardFooter className="font-mono text-xs">{'import { ClientCard } from "@/components/data/ClientCard" · { ConnectionRow } from "@/components/admin/ConnectionRow"'}</CardFooter>
             </Card>
           </Section>
         </main>

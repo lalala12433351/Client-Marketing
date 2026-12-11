@@ -145,4 +145,5 @@ export const motion = [
   { name: "pop-in", cls: "animate-pop-in", use: "Popovers, modals: 160ms" },
   { name: "fade-in", cls: "animate-fade-in", use: "Tooltips, backdrops: 160ms" },
   { name: "slide-in", cls: "animate-slide-in", use: "Mobile drawer: 200ms" },
+  { name: "slide-in-right", cls: "animate-slide-in-right", use: "Side drawer from the right (Drawer): 200ms" },
 ];

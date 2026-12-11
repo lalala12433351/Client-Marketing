@@ -2,11 +2,12 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE } from "./session";
+import { ROLE_COOKIE, roleFor, SESSION_COOKIE } from "./session";
 
 /**
  * Placeholder session until the backend has real auth.
  * Any well-formed email and a password of 8+ characters signs in; the cookie only marks the browser as signed in.
+ * An @arcle.in email signs in to the internal view (`/admin`); anything else to the client app.
  * Swap `login` for a call to the auth API.
  */
 
@@ -19,9 +20,9 @@ export type LoginState = {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Only allow same-site paths, so `?next=` can't send people off to another site. */
-function safeNext(value: FormDataEntryValue | null) {
+function safeNext(value: FormDataEntryValue | null, home: string) {
   const next = typeof value === "string" ? value : "";
-  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : "/";
+  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") && next !== "/" ? next : home;
 }
 
 export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
@@ -35,18 +36,27 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   else if (password.length < 8) fieldErrors.password = "Passwords are at least 8 characters";
   if (fieldErrors.email || fieldErrors.password) return { fieldErrors, email };
 
-  (await cookies()).set(SESSION_COOKIE, email, {
+  const role = roleFor(email);
+  const opts = {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: form.get("remember") ? 60 * 60 * 24 * 30 : undefined,
-  });
+  };
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, email, opts);
+  jar.set(ROLE_COOKIE, role, opts);
 
-  redirect(safeNext(form.get("next")));
+  const home = role === "admin" ? "/admin" : "/";
+  const next = safeNext(form.get("next"), home);
+  // A client can't be sent into the internal view by a crafted ?next=.
+  redirect(role === "client" && next.startsWith("/admin") ? "/" : next);
 }
 
 export async function logout() {
-  (await cookies()).delete(SESSION_COOKIE);
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+  jar.delete(ROLE_COOKIE);
   redirect("/login");
 }

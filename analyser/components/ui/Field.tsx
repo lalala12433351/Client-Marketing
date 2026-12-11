@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, ChevronDown, Search } from "lucide-react";
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { CalendarDays, Check, ChevronDown, Eye, EyeOff, Search } from "lucide-react";
+import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
@@ -76,6 +76,66 @@ export function Input({ label, help, error, prefix, suffix, wrapperClassName, cl
 
 export function SearchInput({ className, ...rest }: Omit<InputProps, "prefix">) {
   return <Input type="search" prefix={<Search className="size-4" />} className={className} {...rest} />;
+}
+
+/** Password with a show/hide toggle. */
+export function PasswordInput(props: Omit<InputProps, "type" | "suffix">) {
+  const [shown, setShown] = useState(false);
+  return (
+    <Input
+      type={shown ? "text" : "password"}
+      autoComplete="new-password"
+      {...props}
+      suffix={
+        <button
+          type="button"
+          onClick={() => setShown((v) => !v)}
+          aria-label={shown ? "Hide password" : "Show password"}
+          aria-pressed={shown}
+          className="grid size-7 place-items-center rounded-md hover:bg-fill-hover hover:text-fg"
+        >
+          {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      }
+    />
+  );
+}
+
+/** Date field (ISO yyyy-mm-dd value) with a calendar icon; the browser's own picker opens on click. */
+export function DateInput({ className, ...rest }: Omit<InputProps, "type" | "prefix">) {
+  return (
+    <Input
+      type="date"
+      prefix={<CalendarDays className="size-4" />}
+      className={cn("tabular [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer", className)}
+      {...rest}
+    />
+  );
+}
+
+type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  label?: ReactNode;
+  help?: ReactNode;
+  error?: ReactNode;
+  wrapperClassName?: string;
+};
+
+/** Multi-line text: notes, replies, change details. */
+export function Textarea({ label, help, error, wrapperClassName, className, id: idProp, rows = 3, ...rest }: TextareaProps) {
+  const auto = useId();
+  const id = idProp ?? auto;
+  return (
+    <FieldWrap label={label} help={help} error={error} id={id} className={wrapperClassName}>
+      <textarea
+        id={id}
+        rows={rows}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || help ? `${id}-msg` : undefined}
+        className={cn(control, "resize-y py-2 leading-relaxed", error && "border-critical focus:border-critical focus:ring-critical", className)}
+        {...rest}
+      />
+    </FieldWrap>
+  );
 }
 
 type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {

@@ -140,6 +140,7 @@
   --animate-pop-in: pop-in 160ms var(--ease-out);
   --animate-fade-in: fade-in 160ms var(--ease-out);
   --animate-slide-in: slide-in 200ms var(--ease-out);
+  --animate-slide-in-right: slide-in-right 200ms var(--ease-out);
 
   @keyframes pop-in {
     from { opacity: 0; transform: translateY(4px) scale(0.98); }
@@ -151,6 +152,10 @@
   }
   @keyframes slide-in {
     from { transform: translateX(-100%); }
+    to { transform: none; }
+  }
+  @keyframes slide-in-right {
+    from { transform: translateX(100%); }
     to { transform: none; }
   }
 }

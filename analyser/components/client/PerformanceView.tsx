@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, GalleryHorizontal, Image as ImageIcon, LayoutGrid, Search, Smartphone, Tags, Video, type LucideIcon } from "lucide-react";
+import { Clapperboard, FileText, GalleryHorizontal, Image as ImageIcon, LayoutGrid, PlugZap, Search, Smartphone, Tags, Video, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { BarTrend, type TrendType } from "@/components/charts/BarTrend";
 import { ChartTypeSwitch } from "@/components/charts/ChartTypeSwitch";
@@ -10,13 +10,16 @@ import { KpiCard } from "@/components/data/KpiCard";
 import { Page } from "@/components/shell/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader, CardSection } from "@/components/ui/Card";
+import { BudgetEditor, TagEditor } from "@/components/admin/editors";
+import { Card, CardFooter, CardHeader, CardSection } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/Feedback";
 import { MenuItem, Popover } from "@/components/ui/Popover";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { SegmentedControl, Tabs } from "@/components/ui/Tabs";
 import { formatCompact, formatCurrency, formatCurrencyCompact, formatDelta, formatNumber, formatPointsDelta } from "@/lib/format";
 import { dataColor } from "@/lib/colors";
-import { channels, dayLabels, ratio, searchTermCost, type Ad, type Channel, type ChannelId } from "@/lib/mock/client";
+import { useAdminActions, useClientData } from "@/lib/data/context";
+import { dayLabels, ratio, type Ad, type Channel, type ChannelId } from "@/lib/mock/client";
 import { Divider } from "@/components/ui/Divider";
 import { Stat } from "@/components/ui/Stat";
 import { ExportButton, PeriodPicker, StatusBadge } from "./shared";
@@ -25,10 +28,29 @@ const channelRoutes: Record<ChannelId, string> = {
   facebook: "/performance/facebook",
   instagram: "/performance/instagram",
   google: "/performance/google-ads",
+  linkedin: "/performance/linkedin",
 };
 
-export function PerformanceView({ channel: id }: { channel: ChannelId }) {
+/**
+ * One ad channel: KPIs, trend, budget, campaigns, forms or search terms, and ads.
+ * `tabs` lists the sibling channels to switch between (all connected channels by default);
+ * `title` overrides the page title ("Meta ads", "Google Ads").
+ */
+export function PerformanceView({ channel: id, tabs, title = "Performance marketing" }: { channel: ChannelId; tabs?: ChannelId[]; title?: string }) {
+  const { channels } = useClientData();
+  const admin = useAdminActions();
   const ch = channels[id];
+  if (!ch) {
+    return (
+      <Page title={title}>
+        <Card>
+          <EmptyState icon={PlugZap} title="This channel isn’t connected" description="Connect the ad account in workspace settings to see its campaigns here." />
+        </Card>
+      </Page>
+    );
+  }
+  const tabIds = (tabs ?? (Object.keys(channels) as ChannelId[])).filter((k) => channels[k]);
+  const href = (k: ChannelId) => (admin ? admin.channelHref(k) : channelRoutes[k]);
   const exportRows: (string | number)[][] = [
     ["Campaign", "Type", "Status", "Daily budget", "Spend", ch.result.many, ch.costLabel],
     ...ch.campaigns.map((c) => [c.name, c.type, c.status, c.dailyBudget, c.spend, c.results, Math.round(c.spend / c.results)]),
@@ -36,7 +58,7 @@ export function PerformanceView({ channel: id }: { channel: ChannelId }) {
 
   return (
     <Page
-      title="Performance marketing"
+      title={title}
       actions={
         <>
           <PeriodPicker />
@@ -44,15 +66,13 @@ export function PerformanceView({ channel: id }: { channel: ChannelId }) {
         </>
       }
     >
-      <Tabs
-        label="Channel"
-        value={id}
-        items={(Object.keys(channels) as ChannelId[]).map((k) => ({
-          id: k,
-          label: channels[k].name,
-          href: channelRoutes[k],
-        }))}
-      />
+      {tabIds.length > 1 && (
+        <Tabs
+          label="Channel"
+          value={id}
+          items={tabIds.map((k) => ({ id: k, label: channels[k]!.name, href: href(k) }))}
+        />
+      )}
 
       <ChannelKpis ch={ch} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -148,13 +168,22 @@ function TrendCard({ ch }: { ch: Channel }) {
 }
 
 function BudgetCard({ ch }: { ch: Channel }) {
+  const admin = useAdminActions();
   const used = ch.spend / ch.budget.total;
   const remaining = ch.budget.total - ch.spend;
   const dailyAvg = Math.round(ch.spend / 30);
   const onTrack = ch.budget.expected <= ch.budget.total;
   return (
     <Card className="flex flex-col">
-      <CardHeader title="Ad budget" action={<Badge tone={onTrack ? "success" : "warning"}>{onTrack ? "On track" : "Over budget"}</Badge>} />
+      <CardHeader
+        title="Ad budget"
+        action={
+          <>
+            <Badge tone={onTrack ? "success" : "warning"}>{onTrack ? "On track" : "Over budget"}</Badge>
+            {admin && <BudgetEditor value={ch.budget.total} onSave={(v) => admin.setBudget(ch.id, v)} />}
+          </>
+        }
+      />
       <CardSection className="flex flex-1 flex-col gap-4">
         <div>
           <p className="metric">
@@ -224,7 +253,11 @@ function LeadFormsCard({ ch }: { ch: Channel }) {
   const forms = ch.forms!;
   return (
     <Card>
-      <CardHeader divider title="Lead forms" description="Instant forms people fill without leaving Meta" />
+      <CardHeader
+        divider
+        title={ch.formsTitle ?? "Lead forms"}
+        description={ch.source === "LinkedIn" ? "Forms pre-filled from LinkedIn profiles" : "Instant forms people fill without leaving Meta"}
+      />
       <Table>
         <THead>
           <TR>
@@ -264,6 +297,7 @@ function LeadFormsCard({ ch }: { ch: Channel }) {
 }
 
 function SearchTermsCard({ ch }: { ch: Channel }) {
+  const { searchTermCost } = useClientData();
   return (
     <Card>
       <CardHeader divider title="Top search terms" description="What people typed on Google before clicking your ads" />
@@ -304,13 +338,16 @@ const formatIcon: Record<Ad["format"], LucideIcon> = {
   Search,
   PMax: LayoutGrid,
   App: Smartphone,
+  Document: FileText,
 };
 
 function AdsCard({ ch }: { ch: Channel }) {
+  const admin = useAdminActions();
   const [tag, setTag] = useState<string | null>(null);
   const tags = [...new Set(ch.ads.flatMap((a) => a.tags))];
   const ads = tag ? ch.ads.filter((a) => a.tags.includes(tag)) : ch.ads;
-  const showInstalls = ch.ads.some((a) => a.installs != null);
+  const linkedin = ch.source === "LinkedIn";
+  const showInstalls = !linkedin && ch.ads.some((a) => a.installs != null);
 
   return (
     <Card>
@@ -322,7 +359,7 @@ function AdsCard({ ch }: { ch: Channel }) {
             align="end"
             trigger={({ props }) => (
               <Button size="sm" icon={<Tags className="size-4" />} {...props}>
-                {tag ?? "Tags"}
+                {tag ?? (admin ? "Filter by tag" : "Tags")}
               </Button>
             )}
           >
@@ -362,7 +399,14 @@ function AdsCard({ ch }: { ch: Channel }) {
             <TH numeric>Spend</TH>
             <TH numeric>{ch.result.many}</TH>
             {showInstalls && <TH numeric>Installs</TH>}
-            <TH numeric>Hook rate</TH>
+            {linkedin ? (
+              <>
+                <TH numeric>Followers</TH>
+                <TH numeric>Engagement</TH>
+              </>
+            ) : (
+              <TH numeric>Hook rate</TH>
+            )}
             <TH className="w-28">Trend</TH>
             <TH>Tags</TH>
           </TR>
@@ -391,15 +435,30 @@ function AdsCard({ ch }: { ch: Channel }) {
                 <TD numeric>{formatCurrency(a.spend)}</TD>
                 <TD numeric>{formatNumber(a.results)}</TD>
                 {showInstalls && <TD numeric>{a.installs != null ? formatNumber(a.installs) : "—"}</TD>}
-                <TD numeric>{a.hookRate != null ? `${a.hookRate.toFixed(1)}%` : "—"}</TD>
+                {linkedin ? (
+                  <>
+                    <TD numeric>{a.followers != null ? formatNumber(a.followers) : "—"}</TD>
+                    <TD numeric>{a.engagement != null ? `${a.engagement.toFixed(1)}%` : "—"}</TD>
+                  </>
+                ) : (
+                  <TD numeric>{a.hookRate != null ? `${a.hookRate.toFixed(1)}%` : "—"}</TD>
+                )}
                 <TD>
                   <Sparkline values={a.trend} className="h-8 w-24" />
                 </TD>
                 <TD>
-                  <span className="flex flex-wrap gap-1">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {a.tags.map((t) => (
                       <Badge key={t}>{t}</Badge>
                     ))}
+                    {admin && (
+                      <TagEditor
+                        label={a.name}
+                        value={a.tags}
+                        options={admin.allTags}
+                        onChange={(next) => admin.setAdTags(ch.id, a.name, next)}
+                      />
+                    )}
                   </span>
                 </TD>
               </TR>
@@ -407,6 +466,9 @@ function AdsCard({ ch }: { ch: Channel }) {
           })}
         </TBody>
       </Table>
+      <CardFooter>
+        {ads.length} ads · Synced from {ch.source} 2 hours ago · Tags set by the Arcle team
+      </CardFooter>
     </Card>
   );
 }

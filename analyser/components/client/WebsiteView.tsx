@@ -15,22 +15,21 @@ import { SegmentedControl } from "@/components/ui/Tabs";
 import { Term } from "@/components/ui/Tooltip";
 import { categorical, dataColor } from "@/lib/colors";
 import { formatCompact, formatDelta, formatNumber, formatPointsDelta } from "@/lib/format";
-import { dayLabels, website as w } from "@/lib/mock/client";
+import { useClientData } from "@/lib/data/context";
+import { dayLabels } from "@/lib/mock/client";
 import { Divider } from "@/components/ui/Divider";
 import { Stat } from "@/components/ui/Stat";
 import { PeriodPicker } from "./shared";
 
 export function WebsiteView() {
+  const { website: w, site } = useClientData();
   const [range, setRange] = useState<"this" | "both">("both");
   const [chartType, setChartType] = useState<TrendType>("line");
   const sourceTotal = w.sources.reduce((a, s) => a + s.value, 0);
   const formTotal = w.formBreakdown.reduce((a, f) => a + f.value, 0);
 
   return (
-    <Page
-      title="Website"
-      actions={<PeriodPicker />}
-    >
+    <Page title="Website" description={site} actions={<PeriodPicker />}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {w.kpis.map((k) => (
           <KpiCard

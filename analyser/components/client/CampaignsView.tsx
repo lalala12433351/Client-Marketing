@@ -8,16 +8,19 @@ import { SearchInput } from "@/components/ui/Field";
 import { CellStack, Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { SegmentedControl } from "@/components/ui/Tabs";
 import { formatCurrency, formatNumber } from "@/lib/format";
-import { channels, type ChannelId, type Status } from "@/lib/mock/client";
+import { useClientData } from "@/lib/data/context";
+import type { ChannelId, Status } from "@/lib/mock/client";
 import { ExportButton, PeriodPicker, StatusBadge } from "./shared";
 
-const all = (Object.keys(channels) as ChannelId[]).flatMap((id) =>
-  channels[id].campaigns.map((c) => ({ ...c, channelId: id, channel: channels[id].name, resultLabel: channels[id].result.many })),
-);
 
 
 /** Every campaign across Meta and Google in one list. */
 export function CampaignsView() {
+  const { channels } = useClientData();
+  const all = (Object.keys(channels) as ChannelId[]).flatMap((id) => {
+    const ch = channels[id]!;
+    return ch.campaigns.map((c) => ({ ...c, channelId: id, channel: ch.name, resultLabel: ch.result.many }));
+  });
   const [status, setStatus] = useState<"all" | Status>("all");
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();

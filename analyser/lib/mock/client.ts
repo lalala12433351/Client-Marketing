@@ -25,8 +25,15 @@ export function dailySeries(total: number, seed: number, growth = 0.18, weekend 
     return (1 + growth * (i / DAYS)) * (wd === 0 || wd === 6 ? weekend : 1) * (0.88 + r() * 0.24);
   });
   const s = raw.reduce((a, b) => a + b, 0);
-  const vals = raw.map((v) => Math.round((v / s) * total));
-  vals[DAYS - 1] += total - vals.reduce((a, b) => a + b, 0);
+  // Largest remainders: days sum exactly to `total` and none goes negative, even for small totals.
+  const exact = raw.map((v) => (v / s) * total);
+  const vals = exact.map(Math.floor);
+  const left = total - vals.reduce((a, b) => a + b, 0);
+  exact
+    .map((v, i) => [v - Math.floor(v), i] as const)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, left)
+    .forEach(([, i]) => vals[i]++);
   return vals;
 }
 
@@ -105,7 +112,7 @@ export const reach = {
 
 // ── Performance marketing ─────────────────────────────────────────────────────
 
-export type ChannelId = "facebook" | "instagram" | "google";
+export type ChannelId = "facebook" | "instagram" | "google" | "linkedin";
 export type Status = "Active" | "Paused" | "Learning";
 
 export type Campaign = {
@@ -123,13 +130,17 @@ export type SearchTerm = { term: string; clicks: number; conversions: number; ex
 export type Ad = {
   name: string;
   platform: string;
-  format: "Carousel" | "Video" | "Image" | "Reel" | "Search" | "PMax" | "App";
+  format: "Carousel" | "Video" | "Image" | "Reel" | "Search" | "PMax" | "App" | "Document";
   objective: string;
   status: Status;
   spend: number;
   results: number;
   installs?: number;
   hookRate?: number;
+  /** LinkedIn: page followers gained from the ad. */
+  followers?: number;
+  /** LinkedIn: engagement rate, in percent. */
+  engagement?: number;
   tags: string[];
   trend: number[];
 };
@@ -137,7 +148,7 @@ export type Ad = {
 export type Channel = {
   id: ChannelId;
   name: string;
-  source: "Meta" | "Google Ads";
+  source: "Meta" | "Google Ads" | "LinkedIn";
   result: { one: string; many: string };
   costLabel: string;
   costShort: string;
@@ -151,9 +162,14 @@ export type Channel = {
   daily: { spend: number[]; results: number[] };
   campaigns: Campaign[];
   forms?: LeadForm[];
+  /** Card title for the forms table ("Lead forms", "Lead Gen Forms"). */
+  formsTitle?: string;
   searchTerms?: SearchTerm[];
   ads: Ad[];
 };
+
+/** Channels a workspace has connected. Not every workspace runs every channel. */
+export type ChannelMap = Partial<Record<ChannelId, Channel>>;
 
 const c = (name: string, type: string, status: Status, dailyBudget: number, spend: number, results: number, seed: number): Campaign => ({
   name,
@@ -165,7 +181,7 @@ const c = (name: string, type: string, status: Status, dailyBudget: number, spen
   trend: dailySeries(results, seed, 0.2),
 });
 
-export const channels: Record<ChannelId, Channel> = {
+export const channels: ChannelMap = {
   facebook: {
     id: "facebook",
     name: "Facebook",
@@ -257,6 +273,39 @@ export const channels: Record<ChannelId, Channel> = {
       { name: "Loyalty app installs", platform: "Google", format: "App", objective: "Installs", status: "Active", spend: 22600, results: 38, installs: 402, hookRate: 21.2, tags: ["App"], trend: dailySeries(38, 107) },
     ],
   },
+};
+
+/** LinkedIn Ads, for workspaces that run it (the internal Mirai view). Bloom Organics doesn't. */
+export const linkedinChannel: Channel = {
+  id: "linkedin",
+  name: "LinkedIn",
+  source: "LinkedIn",
+  result: { one: "Lead", many: "Leads" },
+  costLabel: "Cost per lead",
+  costShort: "CPL",
+  spend: 48200,
+  results: 72,
+  resultsDelta: 0.091,
+  cost: 669,
+  costDelta: 0.062,
+  extra: { label: "CTR", value: "0.68%", delta: 0.05, definition: "Share of people who saw an ad and clicked it." },
+  budget: { total: 60000, expected: 57400 },
+  daily: { spend: dailySeries(48200, 131), results: dailySeries(72, 137, 0.25) },
+  campaigns: [
+    c("Retail buyers, B2B gifting", "Leads · Lead Gen Form", "Active", 900, 24100, 41, 139),
+    c("Founder thought leadership", "Awareness · Document ad", "Active", 600, 15300, 22, 141),
+    c("Website visitor retargeting", "Conversions · Website", "Paused", 400, 8800, 9, 143),
+  ],
+  formsTitle: "Lead Gen Forms",
+  forms: [
+    { name: "Bulk order enquiry", fields: "Name, work email, company, job title", opened: 610, submitted: 52, destination: "CRM" },
+    { name: "Distributor interest", fields: "Name, company, city", opened: 340, submitted: 20, destination: "Sales sheet" },
+  ],
+  ads: [
+    { name: "Corporate gifting carousel", platform: "LinkedIn", format: "Carousel", objective: "Leads", status: "Active", spend: 24100, results: 41, followers: 38, engagement: 1.9, tags: ["B2B", "Mid funnel"], trend: dailySeries(41, 147) },
+    { name: "Founder story document", platform: "LinkedIn", format: "Document", objective: "Awareness", status: "Active", spend: 15300, results: 22, followers: 126, engagement: 2.4, tags: ["Brand", "Top funnel"], trend: dailySeries(22, 149) },
+    { name: "Retargeting single image", platform: "LinkedIn", format: "Image", objective: "Conversions", status: "Paused", spend: 8800, results: 9, followers: 12, tags: ["Discount"], trend: dailySeries(9, 151, -0.4) },
+  ],
 };
 
 /** Cost per google search-term conversion, precomputed from the prototype. */

@@ -2,7 +2,7 @@
 
 import { ChevronDown, Globe, Home, LogOut, Megaphone, MessageSquare, Search, SearchCheck, Target } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import type { NavSection } from "@/components/shell/nav";
 import { Avatar } from "@/components/ui/Avatar";
@@ -10,7 +10,9 @@ import { SearchInput } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { MenuDivider, MenuItem, MenuLabel, Popover } from "@/components/ui/Popover";
 import { logout } from "@/lib/auth";
+import { ClientDataProvider } from "@/lib/data/context";
 import { workspaces, type Workspace } from "@/lib/mock/client";
+import { workspaceData } from "@/lib/mock/clientData";
 
 const UNREAD = 1;
 
@@ -44,6 +46,7 @@ const pages = [
 export function ClientShell({ children }: { children: ReactNode }) {
   const [workspace, setWorkspace] = useState<Workspace>(workspaces[0]);
   const [finderOpen, setFinderOpen] = useState(false);
+  const data = useMemo(() => workspaceData(workspace.id), [workspace.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -66,7 +69,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
       onSearchClick={() => setFinderOpen(true)}
       accountSlot={<WorkspaceSwitcher value={workspace} onChange={setWorkspace} />}
     >
-      {children}
+      <ClientDataProvider data={data}>{children}</ClientDataProvider>
       <PageFinder open={finderOpen} onClose={() => setFinderOpen(false)} />
     </AppShell>
   );

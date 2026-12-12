@@ -12,8 +12,8 @@ import { ROLE_COOKIE, roleFor, SESSION_COOKIE } from "./session";
  */
 
 /** Default admin login until real accounts exist. Override with ADMIN_EMAIL / ADMIN_PASSWORD in `.env.local`. */
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL ?? "admin@arcle.in").toLowerCase();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "arcle-admin-2026";
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL ?? "info@arcle.in").toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "Libin123@";
 
 export type LoginState = {
   error?: string;
